@@ -199,7 +199,9 @@ public partial class Unit
         bool accepts = o.OpinionOf(this) + o.Chemistry(this) > 10f && (o.Lover == null || o.Is(Personality.Coqueto));
         if (!accepts)
         {
-            Think(o.unitName + " me rechazó", -10f);\n            SocialSystem.ShowSpeech(this, "¿Te gustaría salir conmigo?");\n            SocialSystem.ShowSpeech(o, "Lo siento, no siento lo mismo.");
+            Think(o.unitName + " me rechazó", -10f);
+            SocialSystem.ShowSpeech(this, "¿Te gustaría salir conmigo?");
+            SocialSystem.ShowSpeech(o, "Lo siento, no siento lo mismo.");
             Remember(o, MemoryKind.Rechazo);
             return;
         }
@@ -209,7 +211,9 @@ public partial class Unit
         {
             SetRomance(o, Romance.Novios);
             o.SetRomance(this, Romance.Novios);
-            SocialSystem.ShowSpeech(this, "¿Quieres ser mi pareja?");\n            SocialSystem.ShowSpeech(o, "¡Sí, me encantaría!");\n            Think("Estoy saliendo con " + o.unitName, 15f);
+            SocialSystem.ShowSpeech(this, "¿Quieres ser mi pareja?");
+            SocialSystem.ShowSpeech(o, "¡Sí, me encantaría!");
+            Think("Estoy saliendo con " + o.unitName, 15f);
             o.Think("Estoy saliendo con " + unitName, 15f);
             return;
         }
@@ -257,7 +261,9 @@ public partial class Unit
         if (o.OpinionOf(this) < -30f && Random.value < (o.Is(Personality.Abrasivo) ? .5f : .25f)) o.Brawl(this);
     }
 
-    bool spouseHomeMissing(Unit other) => other == null || other.family == null || other.family.home == null;\n\n    void TickRomance()
+    bool spouseHomeMissing(Unit other) => other == null || other.family == null || other.family.home == null;
+
+    void TickRomance()
     {
         if (!ReferenceEquals(Lover, null) && Lover == null) // murió
         {
