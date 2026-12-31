@@ -129,7 +129,7 @@ public class CivicSystem : MonoBehaviour
         SimulationBalance balance = WorldManager.Balance;
         foreach (Unit u in s.members.ToList())
         {
-            if (u == null || u.Happiness >= 35f || u.role == Role.Gobierno
+            if (u == null || u.Happiness >= balance.crimeHappinessThreshold || u.role == Role.Gobierno
                 || Random.value > balance.crimeAttemptChancePerCheck) continue;
 
             Unit victim = s.members.FirstOrDefault(v => v != u
