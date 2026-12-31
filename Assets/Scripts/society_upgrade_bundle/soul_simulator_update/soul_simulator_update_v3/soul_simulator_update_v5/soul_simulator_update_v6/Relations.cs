@@ -5,7 +5,7 @@ using UnityEngine;
 public enum MemoryKind
 {
     Charla, Insulto, ComidaCompartida, LuchaJuntos, SalvoMiVida, MataronSerQuerido, VioMorir, NacioHijo,
-    Cita, Rechazo, Ruptura, Infidelidad, Celos, Pelea, Envidia, Herencia, RencorFamiliar
+    Cita, Rechazo, Ruptura, Infidelidad, Celos, Pelea, Envidia, Herencia, RencorFamiliar, Boda
 }
 public enum BondType { Enemigo, Rival, Neutral, Conocido, Amigo, AmigoCercano, Familia, Pareja, Amorio }
 public enum Personality { Amable, Abrasivo, Celoso, Coqueto, Leal, Envidioso }
@@ -103,7 +103,7 @@ public partial class Unit
             case MemoryKind.Pelea: return "Se pelearon";
             case MemoryKind.Envidia: return "Sintió envidia";
             case MemoryKind.Herencia: return "Disputa por una herencia";
-            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";
+            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";\n            case MemoryKind.Boda: return "Asistieron a una boda";
             default: return kind.ToString();
         }
     }
@@ -119,7 +119,7 @@ public partial class Unit
             case MemoryKind.Rechazo: return "Creo que no estamos en la misma sintonía...";
             case MemoryKind.Pelea: return "¡No vuelvas a hacerlo!";
             case MemoryKind.LuchaJuntos: return "¡Cubramos ese flanco!";
-            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";
+            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";\n            case MemoryKind.Boda: return "¡Que vivan los novios!";
             default: return kind == MemoryKind.Envidia ? "Ojalá tuviera eso..." : "";
         }
     }
@@ -289,13 +289,13 @@ public partial class Unit
             if (family == null || family.home == null || spouseHomeMissing(Lover)) return;
             Unit spouse = Lover;
             // La pareja debe tener vivienda antes de celebrar el matrimonio.
-            Family.CreateSingle(society, this);
-            Family.CreateSingle(society, spouse);
             Family.FormPair(society, this, spouse);
             SetRomance(spouse, Romance.Casados);
             spouse.SetRomance(this, Romance.Casados);
             Think("¡Me casé!", 25f, 600f);
             spouse.Think("¡Me casé!", 25f, 600f);
+            Remember(spouse, MemoryKind.Boda);
+            spouse.Remember(this, MemoryKind.Boda);
             Vector3 weddingVenue = family != null && family.home != null
                 ? family.home.transform.position : transform.position;
             foreach (Unit guest in society.members)
@@ -303,7 +303,7 @@ public partial class Unit
                 {
                     guest.BeginSocialVisit(weddingVenue, 22f);
                     guest.Think("Asistí a la boda de " + unitName, 8f, 900f);
-                    guest.Remember(this, MemoryKind.Cita);
+                    guest.Remember(this, MemoryKind.Boda);
                     SocialSystem.ShowSpeech(guest, "¡Vivan los novios!");
                 }
             HitFx.Burst(Middle + Vector3.up, Color.white, 40, 4f);
