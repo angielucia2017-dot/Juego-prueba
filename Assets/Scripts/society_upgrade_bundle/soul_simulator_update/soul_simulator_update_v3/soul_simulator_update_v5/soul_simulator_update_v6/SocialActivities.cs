@@ -8,6 +8,7 @@ public partial class Unit
     Vector3 socialDestination;
     float socialActivityUntil;
     bool socialWalking;
+    bool socialSolo;
 
     public bool IsSocialWalking => socialWalking;
 
@@ -15,6 +16,16 @@ public partial class Unit
     {
         if (other == null || other == this) return;
         socialPartner = other;
+        socialSolo = false;
+        socialDestination = destination;
+        socialActivityUntil = Time.time + duration;
+        socialWalking = true;
+    }
+
+    internal void BeginSocialVisit(Vector3 destination, float duration)
+    {
+        socialPartner = null;
+        socialSolo = true;
         socialDestination = destination;
         socialActivityUntil = Time.time + duration;
         socialWalking = true;
@@ -23,20 +34,25 @@ public partial class Unit
     internal void EndSocialWalk()
     {
         socialWalking = false;
+        socialSolo = false;
         socialPartner = null;
     }
 
     bool SocialActivityRoutine()
     {
         if (!socialWalking) return false;
-        if (socialPartner == null || !socialPartner.socialWalking || society == null
-            || socialPartner.society != society || society.enemies.Count > 0
-            || Time.time >= socialActivityUntil)
+        if (society == null || society.enemies.Count > 0 || Time.time >= socialActivityUntil
+            || (!socialSolo && (socialPartner == null || !socialPartner.socialWalking || socialPartner.society != society)))
         {
             EndSocialWalk();
             return false;
         }
 
+        if (socialSolo)
+        {
+            MoveTo(socialDestination, 1.8f, 3.1f);
+            return true;
+        }
         float side = GetInstanceID() < socialPartner.GetInstanceID() ? -1.2f : 1.2f;
         Vector3 offset = Vector3.Cross(Vector3.up, socialDestination - transform.position).normalized * side;
         MoveTo(socialDestination + offset, 1.25f, 3.1f);
