@@ -28,6 +28,16 @@ public partial class Unit
     };
 
     public readonly Dictionary<Unit, List<SocialMemory>> memories = new Dictionary<Unit, List<SocialMemory>>();
+    public readonly Dictionary<Unit, List<SocialHistoryEntry>> socialHistory = new Dictionary<Unit, List<SocialHistoryEntry>>();
+    Unit selectedSocialPerson;
+    Vector2 socialHistoryScroll;
+
+    public sealed class SocialHistoryEntry
+    {
+        public MemoryKind kind;
+        public float time;
+        public string description;
+    }
     readonly List<(string text, float value, float until)> thoughts = new List<(string, float, float)>();
     Personality[] personality;
     public Unit Lover { get; private set; }
@@ -66,6 +76,52 @@ public partial class Unit
         var rule = MemoryRules[(int)kind];
         if (list.Count(m => m.kind == kind) >= rule.stacks) list.Remove(list.First(m => m.kind == kind));
         list.Add(new SocialMemory { kind = kind, delta = rule.delta, duration = rule.duration, createdAt = Time.time });
+        if (!socialHistory.TryGetValue(other, out List<SocialHistoryEntry> history))
+            socialHistory[other] = history = new List<SocialHistoryEntry>();
+        history.Add(new SocialHistoryEntry { kind = kind, time = Time.time, description = HistoryText(kind, other) });
+        if (history.Count > 120) history.RemoveAt(0);
+        SocialSystem.ShowSpeech(this, SpeechText(kind));
+    }
+
+    string HistoryText(MemoryKind kind, Unit other)
+    {
+        switch (kind)
+        {
+            case MemoryKind.Charla: return "Conversaron";
+            case MemoryKind.Insulto: return other.unitName + " le insultó";
+            case MemoryKind.ComidaCompartida: return "Compartieron comida";
+            case MemoryKind.LuchaJuntos: return "Lucharon juntos";
+            case MemoryKind.SalvoMiVida: return other.unitName + " le salvó la vida";
+            case MemoryKind.MataronSerQuerido: return "Mataron a alguien querido";
+            case MemoryKind.VioMorir: return "Presenció una muerte";
+            case MemoryKind.NacioHijo: return "Nació su hijo/a";
+            case MemoryKind.Cita: return "Tuvieron una cita o momento romántico";
+            case MemoryKind.Rechazo: return "Fue rechazado/a";
+            case MemoryKind.Ruptura: return "Terminaron su relación";
+            case MemoryKind.Infidelidad: return "Hubo una infidelidad";
+            case MemoryKind.Celos: return "Sintió celos";
+            case MemoryKind.Pelea: return "Se pelearon";
+            case MemoryKind.Envidia: return "Sintió envidia";
+            case MemoryKind.Herencia: return "Disputa por una herencia";
+            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";
+            default: return kind.ToString();
+        }
+    }
+
+    string SpeechText(MemoryKind kind)
+    {
+        switch (kind)
+        {
+            case MemoryKind.Charla: return Random.value < .5f ? "¡Hola! ¿Cómo estás?" : "Qué buen día, ¿no?";
+            case MemoryKind.ComidaCompartida: return "¿Quieres compartir esto?";
+            case MemoryKind.Cita: return Random.value < .5f ? "Me encanta pasar tiempo contigo" : "¿Salimos a pasear?";
+            case MemoryKind.Insulto: return "¡Eso no me gustó!";
+            case MemoryKind.Rechazo: return "Creo que no estamos en la misma sintonía...";
+            case MemoryKind.Pelea: return "¡No vuelvas a hacerlo!";
+            case MemoryKind.LuchaJuntos: return "¡Cubramos ese flanco!";
+            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";
+            default: return kind == MemoryKind.Envidia ? "Ojalá tuviera eso..." : "";
+        }
     }
 
     bool IsBloodKin(Unit o) => o != null && (o == ParentA || o == ParentB || o.ParentA == this || o.ParentB == this
@@ -143,7 +199,7 @@ public partial class Unit
         bool accepts = o.OpinionOf(this) + o.Chemistry(this) > 10f && (o.Lover == null || o.Is(Personality.Coqueto));
         if (!accepts)
         {
-            Think(o.unitName + " me rechazó", -10f);
+            Think(o.unitName + " me rechazó", -10f);\n            SocialSystem.ShowSpeech(this, "¿Te gustaría salir conmigo?");\n            SocialSystem.ShowSpeech(o, "Lo siento, no siento lo mismo.");
             Remember(o, MemoryKind.Rechazo);
             return;
         }
@@ -153,7 +209,7 @@ public partial class Unit
         {
             SetRomance(o, Romance.Novios);
             o.SetRomance(this, Romance.Novios);
-            Think("Estoy saliendo con " + o.unitName, 15f);
+            SocialSystem.ShowSpeech(this, "¿Quieres ser mi pareja?");\n            SocialSystem.ShowSpeech(o, "¡Sí, me encantaría!");\n            Think("Estoy saliendo con " + o.unitName, 15f);
             o.Think("Estoy saliendo con " + unitName, 15f);
             return;
         }
@@ -201,7 +257,7 @@ public partial class Unit
         if (o.OpinionOf(this) < -30f && Random.value < (o.Is(Personality.Abrasivo) ? .5f : .25f)) o.Brawl(this);
     }
 
-    void TickRomance()
+    bool spouseHomeMissing(Unit other) => other == null || other.family == null || other.family.home == null;\n\n    void TickRomance()
     {
         if (!ReferenceEquals(Lover, null) && Lover == null) // murió
         {
@@ -214,7 +270,7 @@ public partial class Unit
 
         float opinion = OpinionOf(Lover), time = Time.time - stageSince;
         if (opinion < -10f && Random.value < .15f) { BreakUp("ya no se soportan"); return; }
-        if (Stage == Romance.Novios && time > 90f && opinion > 30f)
+        if (Stage == Romance.Novios && time > 180f && opinion > 30f)
         {
             Unit other = Lover;
             SetRomance(other, Romance.Comprometidos);
@@ -291,31 +347,55 @@ public partial class Unit
 
     public void DrawSocial(Rect area)
     {
-        float y = area.y;
-        void Line(string text, Color color)
+        GUI.Label(new Rect(area.x, area.y, area.width, 22f),
+            $"{unitName} · {string.Join(", ", Personalities)} · {Stage}" + (Lover != null ? " con " + Lover.unitName : ""));
+        float top = area.y + 26f;
+        GUI.Label(new Rect(area.x, top, 190f, 20f), "RELACIONES (selecciona una)");
+        GUI.Label(new Rect(area.x + 205f, top, area.width - 205f, 20f),
+            selectedSocialPerson != null ? "HISTORIA CON " + selectedSocialPerson.unitName : "HISTORIAL DE RELACIÓN");
+        var people = memories.Keys.Concat(socialHistory.Keys)
+            .Concat(family != null ? family.members : Enumerable.Empty<Unit>())
+            .Where(u => u != null && u != this).Distinct()
+            .OrderByDescending(OpinionOf).ToList();
+        float listY = top + 24f;
+        for (int i = 0; i < Mathf.Min(people.Count, 18); i++)
         {
-            if (y > area.yMax - 20f) return;
-            GUI.color = color;
-            GUI.Label(new Rect(area.x, y, area.width, 20f), text);
-            y += 19f;
+            Unit other = people[i];
+            string label = (selectedSocialPerson == other ? "▶ " : "") + other.unitName + " · " + BondWith(other);
+            if (GUI.Button(new Rect(area.x, listY + i * 25f, 194f, 23f), label))
+            {
+                selectedSocialPerson = other;
+                socialHistoryScroll = Vector2.zero;
+            }
         }
-
-        Line($"{unitName} · {string.Join(", ", Personalities)} · {Stage}" + (Lover != null ? " con " + Lover.unitName : ""), Color.white);
-        Line("Pensamientos:", Color.yellow);
-        foreach (var t in thoughts.OrderByDescending(t => t.until).Take(6))
-            Line($"  {t.text} ({t.value:+0;-0})", t.value >= 0f ? Color.green : new Color(1f, .5f, .5f));
-        Line("Relaciones:", Color.yellow);
-        foreach (Unit o in memories.Keys.Concat(family != null ? family.members : Enumerable.Empty<Unit>())
-            .Where(u => u != null && u != this).Distinct().OrderByDescending(u => Mathf.Abs(OpinionOf(u))).ToList())
+        Rect historyArea = new Rect(area.x + 205f, top + 24f, area.width - 205f, area.height - 52f);
+        if (selectedSocialPerson == null)
         {
-            float opinion = OpinionOf(o);
-            string reason = memories.TryGetValue(o, out List<SocialMemory> list) && list.Count > 0
-                ? list[list.Count - 1].kind.ToString() : "parentesco";
-            Line($"  {o.unitName} [{BondWith(o)}] {opinion:+0;-0;0} | opina {o.OpinionOf(this):+0;-0;0} | {reason}",
-                opinion > 0f ? Color.green : opinion < 0f ? new Color(1f, .5f, .5f) : Color.white);
+            GUI.Label(new Rect(historyArea.x + 8f, historyArea.y + 8f, historyArea.width - 16f, 60f),
+                "Haz clic en una persona para descubrir su historia: conversaciones, conflictos, citas, celos y reconciliaciones.");
+            return;
         }
-        GUI.color = Color.white;
+        if (!socialHistory.TryGetValue(selectedSocialPerson, out List<SocialHistoryEntry> entries))
+            entries = new List<SocialHistoryEntry>();
+        var ordered = entries.OrderByDescending(e => e.time).ToList();
+        float contentHeight = Mathf.Max(historyArea.height, ordered.Count * 39f + 40f);
+        socialHistoryScroll = GUI.BeginScrollView(historyArea, socialHistoryScroll,
+            new Rect(0f, 0f, historyArea.width - 18f, contentHeight));
+        GUI.Label(new Rect(6f, 4f, historyArea.width - 24f, 22f),
+            $"Opinión: {OpinionOf(selectedSocialPerson):+0;-0;0} · {BondWith(selectedSocialPerson)}");
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            SocialHistoryEntry entry = ordered[i];
+            float yy = 30f + i * 39f;
+            GUI.Label(new Rect(7f, yy, historyArea.width - 28f, 20f), entry.description);
+            GUI.Label(new Rect(7f, yy + 18f, historyArea.width - 28f, 17f),
+                "Hace " + Mathf.Max(0f, Time.time - entry.time).ToString("0") + " s · " + entry.kind);
+        }
+        if (ordered.Count == 0)
+            GUI.Label(new Rect(7f, 34f, historyArea.width - 28f, 42f), "Todavía no hay acontecimientos registrados.");
+        GUI.EndScrollView();
     }
+}
 }
 
 // Se crea solo al dar Play.
