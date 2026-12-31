@@ -68,6 +68,12 @@ public class SimulationBalance
 
     [Header("Infancia, cansancio y reproducción")]
     [Min(10f)] public float childDurationSeconds = 240f;
+    [Range(.1f, .9f)] public float childScaleMultiplier = .55f;
+    [Range(0f, 100f)] public float wakeEnergyThreshold = 85f;
+    [Range(.1f, 1f)] public float resilientFatigueMultiplier = .7f;
+    [Range(.1f, 2f)] public float workerFatigueMultiplier = .75f;
+    [Range(1f, 3f)] public float lazyFatigueMultiplier = 1.4f;
+    [Min(1)] public int naturalCaveCount = 14;
     [Range(.1f, .9f)] public float childPerformanceMultiplier = .5f;
     [Range(0f, 100f)] public float initialEnergy = 100f;
     [Range(0f, 10f)] public float naturalFatiguePerSecond = .035f;
