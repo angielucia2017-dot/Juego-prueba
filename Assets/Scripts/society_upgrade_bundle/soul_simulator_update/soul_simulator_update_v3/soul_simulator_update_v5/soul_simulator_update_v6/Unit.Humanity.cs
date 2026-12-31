@@ -271,7 +271,6 @@ public partial class Unit
             humanityAction = "Comienza una nueva jornada";
         }
         if (society == null) return false;
-        TickReproduction();
 
         bool inWar = society.enemies.Count > 0 || society.razeTarget != null || society.prey != null;
         if (humanEating)
