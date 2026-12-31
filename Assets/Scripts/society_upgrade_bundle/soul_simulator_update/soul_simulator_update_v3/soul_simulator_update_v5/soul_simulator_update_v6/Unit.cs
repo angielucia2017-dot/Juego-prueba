@@ -655,9 +655,10 @@ public partial class Unit : MonoBehaviour
         }
 
         if (!MoveTo(node.transform.position, 1.8f, 4.5f)) { miningNodeSelectedAt = Time.time; return; }
-        work += Time.deltaTime;
+        work += Time.deltaTime * (Has(Trait.AmanteNaturaleza) ? .5f : 1f);
         float miningDuration = WorldManager.Balance.miningSeconds;
         foreach (Trait trait in traits) miningDuration *= WorldManager.Balance.GetTrait(trait).miningTimeMultiplier;
+        if (Has(Trait.AmanteNaturaleza)) miningDuration *= 2f;
         miningDuration = Mathf.Max(.2f, miningDuration);
         if (work < miningDuration) return;
 
@@ -897,7 +898,7 @@ public partial class Unit : MonoBehaviour
     }
     void Fight()
     {
-        if (society == null) return;
+        if (society == null || Has(Trait.Pacifista)) return;
         // Resetear bandera cuando termina la guerra (transición guerra -> paz)
         if (society.enemies.Count == 0 && usedHospitalThisWar)
         {
