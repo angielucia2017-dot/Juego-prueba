@@ -335,6 +335,7 @@ public partial class Unit
                     : HumanityStatus.StartsWith("Comiendo") ? MemoryKind.ComidaCompartida : MemoryKind.Charla;
                 Remember(o, kind);
                 if (Random.value < .8f) o.Remember(this, kind);
+                SocialSystem.TryStartWalk(this, o, couple || canCourt);
             }
 
             // Envidia por el oro o la casa del otro.
