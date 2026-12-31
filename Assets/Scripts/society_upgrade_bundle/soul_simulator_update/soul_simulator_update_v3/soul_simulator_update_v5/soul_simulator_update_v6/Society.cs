@@ -745,8 +745,9 @@ public partial class Society
         if (parentA == null || parentB == null) return false;
         Family family = Family.FormPair(this, parentA, parentB);
         Unit child = Unit.Create(NewResidentPosition());
-        child.GenerateInheritedTraits(parentA, parentB);
         child.SetParents(parentA, parentB);
+        child.GenerateInheritedTraits(parentA, parentB);
+        child.InitializeChildVariations();
         parentA.RecordChildBirth();
         parentB.RecordChildBirth();
         family.AddMember(child);
