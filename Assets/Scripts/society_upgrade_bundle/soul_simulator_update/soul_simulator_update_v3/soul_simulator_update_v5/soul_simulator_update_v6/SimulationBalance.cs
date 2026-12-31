@@ -66,6 +66,38 @@ public class SimulationBalance
     [Range(1f, 20f)] public float masteryMaxLevel = 10f;
     [Min(1f)] public float trainingSecondsForStrong = 500f;
 
+    [Header("Conducta social y conflictos")]
+    [Tooltip("Probabilidad de que una interacción cercana termine en discusión.")]
+    [Range(0f, 1f)] public float socialQuarrelBaseChance = .10f;
+    [Tooltip("Aumento de discusión cuando la opinión es negativa.")]
+    [Range(0f, 1f)] public float quarrelNegativeOpinionBonus = .20f;
+    [Tooltip("Aumento de discusión cuando el ciudadano está triste.")]
+    [Range(0f, 1f)] public float quarrelLowHappinessBonus = .15f;
+    [Tooltip("Aumento de discusión por personalidad abrasiva.")]
+    [Range(0f, 1f)] public float quarrelAbrasiveBonus = .20f;
+    [Tooltip("Reducción de discusión por personalidad amable.")]
+    [Range(0f, 1f)] public float quarrelKindnessReduction = .08f;
+    [Tooltip("Probabilidad de responder con golpes después de un insulto.")]
+    [Range(0f, 1f)] public float brawlAfterInsultChance = .25f;
+    [Tooltip("Multiplicador de la probabilidad de pelea para personalidades abrasivas.")]
+    [Range(0f, 3f)] public float abrasiveBrawlMultiplier = 2f;
+    [Tooltip("Probabilidad de que una persona celosa se pelee con la tercera persona al descubrir una infidelidad.")]
+    [Range(0f, 1f)] public float jealousBrawlChance = .75f;
+    [Tooltip("Probabilidad de coquetear al interactuar con alguien compatible.")]
+    [Range(0f, 1f)] public float flirtChance = .20f;
+    [Tooltip("Probabilidad de coquetear para una personalidad coqueta.")]
+    [Range(0f, 1f)] public float flirtChanceWhenFlirty = .50f;
+
+    [Header("Criminalidad y asesinatos")]
+    [Tooltip("Probabilidad de intentar cometer un delito en cada revisión cívica, si está descontento.")]
+    [Range(0f, 1f)] public float crimeAttemptChancePerCheck = .04f;
+    [Tooltip("Opinión máxima hacia una víctima para considerarla objetivo de venganza/asesinato.")]
+    [Range(-100f, 0f)] public float assassinationOpinionThreshold = -40f;
+    [Tooltip("Probabilidad de asesinar al objetivo cuando se intenta un delito y existe un enemigo personal.")]
+    [Range(0f, 1f)] public float assassinationChanceWhenGrudgeTargetExists = 1f;
+    [Tooltip("Probabilidad de ejecutar al criminal cuando la sociedad tiene guerreros.")]
+    [Range(0f, 1f)] public float criminalExecutionChance = .60f;
+
     [Header("Ritmo del mundo y vida social")]
     [Min(5f)] public float secondsPerGameHour = 20f;
     [Min(1f)] public float socialWalkDuration = 22f;
