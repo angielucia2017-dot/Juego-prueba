@@ -30,7 +30,7 @@ public partial class Unit
         {
             nextBreakCheck = Time.time + 10f;
             if (Happiness <= b.breakMoodThreshold && Random.value < b.breakChance)
-                StartBreak(Random.value < .5f ? MentalState.Catatonico : MentalState.Furioso);
+                StartBreak(HasTrait(Trait.Pacifista) || Random.value < .5f ? MentalState.Catatonico : MentalState.Furioso);
         }
 
         if (mentalState == MentalState.Catatonico)
@@ -38,6 +38,9 @@ public partial class Unit
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f); // tirado, sin moverse
             return true;
         }
+        if (mentalState == MentalState.Furioso && HasTrait(Trait.Pacifista))
+            StartBreak(MentalState.Catatonico);
+
         if (mentalState == MentalState.Furioso)
         {
             Unit victim = Closest(All, 25f);
@@ -65,6 +68,7 @@ public partial class Unit
         IsSleeping = false;
         movingHome = false;
         training = false;
+        if (state == MentalState.Furioso && HasTrait(Trait.Pacifista)) state = MentalState.Catatonico;
         if (state == MentalState.Furioso)
         {
             furious.Add(this);
@@ -89,6 +93,7 @@ public partial class Unit
 
     void Assault(Unit target)
     {
+        if (HasTrait(Trait.Pacifista)) return;
         if (!MoveTo(target.transform.position, 2.2f) || cooldown > 0f) return;
         Vector3 direction = target.transform.position - transform.position;
         direction.y = 0f;
