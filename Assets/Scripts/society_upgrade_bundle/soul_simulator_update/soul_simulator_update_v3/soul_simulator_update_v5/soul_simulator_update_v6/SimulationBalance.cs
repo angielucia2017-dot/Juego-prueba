@@ -121,6 +121,13 @@ public class SimulationBalance
     [Min(1f)] public float fastHandsHealRate = 2.5f;
     [Range(5, 40)] public int patientsPerDoctor = 5;
     [Min(1f)] public float woundHalveInterval = 1f;
+    [Header("Migración y rebeliones")]
+    [Tooltip("Si se desactiva, ningún grupo podrá separarse para fundar un reino rebelde.")]
+    public bool enableRebellions = true;
+    [Min(8)] public int minimumRebellionMembers = 8;
+    [Tooltip("Tiempo mínimo que una persona debe esperar antes de volver a emigrar.")]
+    [Min(0f)] public float emigrationCooldownSeconds = 600f;
+
     [Header("Preparación, diplomacia y guerra")]
     [Min(0f)] public float preparationSecondsToReady = 300f;
     [Min(0f)] public float minimumPreparationSeconds = 600f;
