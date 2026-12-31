@@ -222,7 +222,8 @@ public partial class Unit : MonoBehaviour
 
     void Update()
     {
-        ApplySeparation(); // NUEVO: evitar solapamiento
+        ApplySeparation(); // evitar solapamiento
+        if (LifeSystemsRoutine()) return;
         cooldown -= Time.deltaTime;
 
         // Animación de golpe (Squash & Stretch con pivote en la base)
@@ -230,8 +231,8 @@ public partial class Unit : MonoBehaviour
         {
             attackAnimTimer -= Time.deltaTime;
             float t = attackAnimTimer / 0.25f; // De 1 a 0
-            float baseScale = Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
-                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f;
+            float baseScale = LifeVisualScale * (Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
+                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f);
 
             // CLAVE: Guardamos la rotación Y actual para no perder hacia dónde mira la unidad
             float currentYaw = transform.eulerAngles.y;
@@ -254,8 +255,8 @@ public partial class Unit : MonoBehaviour
         {
             // Si no está animando un golpe, solo aseguramos la escala base.
             // NO tocamos la rotación: dejamos que MoveTo() o el entrenamiento la controlen.
-            float baseScale = Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
-                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f;
+            float baseScale = LifeVisualScale * (Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
+                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f);
 
             // Pequeño check para evitar asignaciones innecesarias cada frame
             if (transform.localScale.x != baseScale)
@@ -686,10 +687,11 @@ public partial class Unit : MonoBehaviour
             && resource.IsMineral && CanMine(resource.kind) && CanAccessDiplomaticMiningNode(resource)).ToList();
         if (available.Count == 0) return null;
 
-        // Pesos solicitados: nivel 1 = 40/60; nivel 2 = 30/30/40.
-        float stoneWeight = MinerLevel >= 2 ? 30f : MinerLevel == 1 ? 40f : 100f;
-        float ironWeight = MinerLevel >= 2 ? 30f : MinerLevel == 1 ? 60f : 0f;
-        float diamondWeight = MinerLevel >= 2 ? 40f : 0f;
+        // Distribución solicitada: nivel 1 solo piedra; nivel 2 60/40; nivel 3 40/40/20.
+        int miningTier = MinerLevel + 1;
+        float stoneWeight = miningTier >= 3 ? 40f : miningTier == 2 ? 60f : 100f;
+        float ironWeight = miningTier >= 3 ? 40f : miningTier == 2 ? 40f : 0f;
+        float diamondWeight = miningTier >= 3 ? 20f : 0f;
         if (!available.Any(resource => resource.kind == Kind.Piedra)) stoneWeight = 0f;
         if (!available.Any(resource => resource.kind == Kind.Hierro)) ironWeight = 0f;
         if (!available.Any(resource => resource.kind == Kind.Diamante)) diamondWeight = 0f;
