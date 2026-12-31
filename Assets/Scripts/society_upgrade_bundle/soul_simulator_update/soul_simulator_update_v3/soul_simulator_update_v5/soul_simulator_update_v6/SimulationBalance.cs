@@ -66,6 +66,21 @@ public class SimulationBalance
     [Range(1f, 20f)] public float masteryMaxLevel = 10f;
     [Min(1f)] public float trainingSecondsForStrong = 500f;
 
+    [Header("Infancia, cansancio y reproducción")]
+    [Min(10f)] public float childDurationSeconds = 240f;
+    [Range(.1f, .9f)] public float childPerformanceMultiplier = .5f;
+    [Range(0f, 100f)] public float initialEnergy = 100f;
+    [Range(0f, 10f)] public float naturalFatiguePerSecond = .035f;
+    [Range(0f, 10f)] public float workFatiguePerSecond = .11f;
+    [Range(0f, 10f)] public float combatFatiguePerSecond = .18f;
+    [Range(0f, 10f)] public float restingRecoveryPerSecond = .55f;
+    [Range(1f, 99f)] public float lowEnergyThreshold = 40f;
+    [Range(0f, 1f)] public float exhaustedPerformanceMultiplier = .55f;
+    [Range(0f, 100f)] public float forcedRestThreshold = 12f;
+    [Min(1f)] public float birthCheckInterval = 120f;
+    [Range(0f, 1f)] public float birthChancePerCheck = .25f;
+    [Min(0f)] public float natureHealingPerSecond = 1f;
+
     [Header("Trabajo, minería y economía")]
     [Min(.1f)] public float collectionSeconds = 5f;
     [Min(.1f)] public float miningSeconds = 10f;
@@ -190,7 +205,15 @@ public class SimulationBalance
         new TraitBalance(Trait.ManosVeloces, attack: .75f, collection: .5f, mining: .5f),
         new TraitBalance(Trait.Agricultor, collection: .75f),
         new TraitBalance(Trait.Ganadero, collection: .75f),
-        new TraitBalance(Trait.Pescador, collection: .75f)
+        new TraitBalance(Trait.Pescador, collection: .75f),
+        new TraitBalance(Trait.Pacifista),
+        new TraitBalance(Trait.AmanteNaturaleza),
+        new TraitBalance(Trait.Resistente),
+        new TraitBalance(Trait.Trabajador),
+        new TraitBalance(Trait.Perezoso),
+        new TraitBalance(Trait.Noctambulo),
+        new TraitBalance(Trait.Sociable),
+        new TraitBalance(Trait.Solitario)
     };
 
     public TraitBalance GetTrait(Trait trait)
