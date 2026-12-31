@@ -748,6 +748,7 @@ public partial class Society
         child.SetParents(parentA, parentB);
         child.GenerateInheritedTraits(parentA, parentB);
         child.InitializeChildVariations();
+        child.SetEditableCurrentHp(child.MaxHp);
         parentA.RecordChildBirth();
         parentB.RecordChildBirth();
         family.AddMember(child);
