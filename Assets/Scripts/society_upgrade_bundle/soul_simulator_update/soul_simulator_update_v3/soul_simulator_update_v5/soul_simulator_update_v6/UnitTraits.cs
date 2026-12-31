@@ -42,14 +42,14 @@ public partial class Unit
     {
         get
         {
-            if (customMaxHp >= 0f) return Mathf.Max(10f, customMaxHp) * PerformanceMultiplier;
+            if (customMaxHp >= 0f) return Mathf.Max(10f, customMaxHp) * PerformanceMultiplier * ChildHealthVariation;
             float value = WorldManager.Balance.baseHealth + (mounted ? WorldManager.Balance.mountedHealthBonus : 0f);
             foreach (Trait trait in traits) value += TraitSettings(trait).healthBonus;
             return Mathf.Max(10f, value) * PerformanceMultiplier * ChildHealthVariation;
         }
     }
 
-    public float SpeedBonus => (customSpeedBonus > -900f ? customSpeedBonus : traits.Sum(trait => TraitSettings(trait).speedBonus)) * ChildSpeedVariation;
+    public float SpeedBonus => (customSpeedBonus > -900f ? customSpeedBonus : traits.Sum(trait => TraitSettings(trait).speedBonus));
     public float FoodNeed => (customFoodNeed >= 0f ? customFoodNeed : Mathf.Max(.1f, 1f + traits.Sum(trait => TraitSettings(trait).foodNeedBonus))) * ChildHungerVariation;
 
     // Cada 50 segundos de práctica de un arma concede un nivel de maestría.
