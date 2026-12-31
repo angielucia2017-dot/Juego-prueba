@@ -472,7 +472,7 @@ public partial class Unit : MonoBehaviour
             productionSite = stocked;
             node = null;
             if (!MoveTo(stocked.transform.position, 2f, 4.5f)) return;
-            work += Time.deltaTime;
+            work += Time.deltaTime * PerformanceMultiplier;
             if (work < CollectionDuration(false, stocked.kind)) return;
             work = 0f;
             float collected = stocked.CollectFood();
@@ -655,7 +655,7 @@ public partial class Unit : MonoBehaviour
         }
 
         if (!MoveTo(node.transform.position, 1.8f, 4.5f)) { miningNodeSelectedAt = Time.time; return; }
-        work += Time.deltaTime * (Has(Trait.AmanteNaturaleza) ? .5f : 1f);
+        work += Time.deltaTime * PerformanceMultiplier;
         float miningDuration = WorldManager.Balance.miningSeconds;
         foreach (Trait trait in traits) miningDuration *= WorldManager.Balance.GetTrait(trait).miningTimeMultiplier;
         if (Has(Trait.AmanteNaturaleza)) miningDuration *= 2f;
