@@ -62,13 +62,13 @@ public partial class Unit
     public void StartBreak(MentalState state)
     {
         SimulationBalance b = WorldManager.Balance;
+        if (state == MentalState.Furioso && HasTrait(Trait.Pacifista)) state = MentalState.Catatonico;
         mentalState = state;
         float days = state == MentalState.Catatonico ? Random.Range(b.catatonicDaysMin, b.catatonicDaysMax) : b.furyDays;
         mentalUntil = Time.time + days * DaySeconds;
         IsSleeping = false;
         movingHome = false;
         training = false;
-        if (state == MentalState.Furioso && HasTrait(Trait.Pacifista)) state = MentalState.Catatonico;
         if (state == MentalState.Furioso)
         {
             furious.Add(this);
