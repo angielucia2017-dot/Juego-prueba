@@ -9,9 +9,9 @@ public static class Battlefield
 {
     public static readonly (Vector3 center, float radius, int kind)[] Zones =
     {
-        (new Vector3(-35, 0, 55), 18f, 0), (new Vector3(35, 0, -55), 18f, 0),
-        (new Vector3(40, 0, 55), 22f, 1), (new Vector3(-40, 0, -55), 22f, 1),
-        (new Vector3(100, 0, 75), 18f, 2), (new Vector3(-100, 0, -75), 18f, 2)
+        (new Vector3(-35, 0, 55), 34f, 0), (new Vector3(35, 0, -55), 34f, 0),
+        (new Vector3(40, 0, 55), 42f, 1), (new Vector3(-40, 0, -55), 42f, 1),
+        (new Vector3(100, 0, 75), 34f, 2), (new Vector3(-100, 0, -75), 34f, 2)
     };
     public static readonly float[] Bridges = { -80f, 0f, 80f };
 
