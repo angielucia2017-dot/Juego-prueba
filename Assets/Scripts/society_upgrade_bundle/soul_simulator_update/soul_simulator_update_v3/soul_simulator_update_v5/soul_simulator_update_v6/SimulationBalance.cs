@@ -66,7 +66,13 @@ public class SimulationBalance
     [Range(1f, 20f)] public float masteryMaxLevel = 10f;
     [Min(1f)] public float trainingSecondsForStrong = 500f;
 
-    [Header("Ritmo del mundo y vida social")]\n    [Min(5f)] public float secondsPerGameHour = 20f;\n    [Min(1f)] public float socialWalkDuration = 22f;\n    [Min(0f)] public float socialWalkChance = .18f;\n    [Min(0f)] public float romanticWalkChance = .45f;\n\n    [Header("Infancia, cansancio y reproducción")]
+    [Header("Ritmo del mundo y vida social")]
+    [Min(5f)] public float secondsPerGameHour = 20f;
+    [Min(1f)] public float socialWalkDuration = 22f;
+    [Min(0f)] public float socialWalkChance = .18f;
+    [Min(0f)] public float romanticWalkChance = .45f;
+
+    [Header("Infancia, cansancio y reproducción")]
     [Min(10f)] public float childDurationSeconds = 240f;
     [Range(.1f, .9f)] public float childScaleMultiplier = .55f;
     [Range(0f, 100f)] public float wakeEnergyThreshold = 85f;
