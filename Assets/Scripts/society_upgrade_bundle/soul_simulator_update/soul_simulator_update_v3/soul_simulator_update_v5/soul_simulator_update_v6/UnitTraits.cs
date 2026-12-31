@@ -7,7 +7,8 @@ public enum Trait
     Fuerte, Debil, Rapido, Lento, Gloton, Desganado,
     AlmaGuerrera, Grande, Titan, Lisiado,
     OjoDeHalcon, Dormilon, Insomnio,
-    ManosVeloces, Agricultor, Ganadero, Pescador, Lerdo, Manco, Sanguinario, Sabio
+    ManosVeloces, Agricultor, Ganadero, Pescador, Lerdo, Manco, Sanguinario, Sabio,
+    Pacifista, AmanteNaturaleza, Resistente, Trabajador, Perezoso, Noctambulo, Sociable, Solitario
 }
 
 public partial class Unit
