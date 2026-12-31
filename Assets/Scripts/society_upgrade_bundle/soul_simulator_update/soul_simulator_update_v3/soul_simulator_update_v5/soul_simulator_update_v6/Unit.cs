@@ -379,7 +379,7 @@ public partial class Unit : MonoBehaviour
             speed *= (1f + WorldManager.Balance.woundedFleeSpeedBonus);
         }
 
-        speed *= PerformanceMultiplier * LegFactor;
+        speed *= PerformanceMultiplier * ChildSpeedVariation * LegFactor;
         if (mounted && role == Role.Guerrero) speed *= 1.7f;
         if (society != null) speed *= society.SpeedFactor(role);
 
@@ -1175,7 +1175,7 @@ public partial class Unit : MonoBehaviour
     public void TakeDamage(float damage, Society attacker, Unit attackerUnit)
     {
         if (IsProtected && attacker != null) return;
-        float resolvedDamage = ResolveHit(damage, attackerUnit);
+        float resolvedDamage = ResolveHit(damage * (Has(Trait.AmanteNaturaleza) ? 1f : 1f / Mathf.Max(.1f, ChildResistanceVariation)), attackerUnit);
         if (resolvedDamage > MaxHp * 0.3f || lastPart == 0)
         {
             RTSCamera cam = Camera.main != null ? Camera.main.GetComponent<RTSCamera>() : null;
