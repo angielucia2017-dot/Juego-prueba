@@ -9,10 +9,14 @@ public partial class Unit
     {
         Trait.Fuerte, Trait.Debil, Trait.Rapido, Trait.Lento, Trait.Gloton, Trait.Desganado,
         Trait.AlmaGuerrera, Trait.Grande, Trait.Titan, Trait.OjoDeHalcon, Trait.Dormilon,
-        Trait.Insomnio, Trait.ManosVeloces, Trait.Agricultor, Trait.Ganadero, Trait.Pescador
+        Trait.Insomnio, Trait.ManosVeloces, Trait.Agricultor, Trait.Ganadero, Trait.Pescador,
+        Trait.Pacifista, Trait.AmanteNaturaleza, Trait.Resistente, Trait.Trabajador, Trait.Perezoso, Trait.Noctambulo, Trait.Sociable, Trait.Solitario
     };
 
     float humanHappiness = 100f;
+    float nextBirthCheck;
+    public bool IsChild => HasParents && AliveSeconds < WorldManager.Balance.childDurationSeconds;
+    public float AgeProgress => !HasParents ? 1f : Mathf.Clamp01(AliveSeconds / Mathf.Max(1f, WorldManager.Balance.childDurationSeconds));
     float humanHunger = 100f;
     readonly float[] personalFoodInventory = new float[4];
     int favoriteFoodIndex;
@@ -89,8 +93,12 @@ public partial class Unit
     {
         get
         {
-            if (humanHappiness >= 50f) return 1f;
-            return Mathf.Lerp(.6f, 1f, Mathf.Clamp01(humanHappiness / 50f));
+            float mood = humanHappiness >= 50f ? 1f : Mathf.Lerp(.6f, 1f, Mathf.Clamp01(humanHappiness / 50f));
+            float child = IsChild ? WorldManager.Balance.childPerformanceMultiplier : 1f;
+            float fatigue = Energy < WorldManager.Balance.lowEnergyThreshold
+                ? Mathf.Lerp(WorldManager.Balance.exhaustedPerformanceMultiplier, 1f,
+                    Mathf.InverseLerp(0f, WorldManager.Balance.lowEnergyThreshold, Energy)) : 1f;
+            return mood * child * fatigue;
         }
     }
 
@@ -183,7 +191,7 @@ public partial class Unit
 
     bool CanAddBirthTrait(Trait trait)
     {
-        if (traits.Contains(trait) || trait == Trait.Lisiado || trait >= Trait.Lerdo) return false;
+        if (traits.Contains(trait) || trait == Trait.Lisiado || trait == Trait.Lerdo || trait == Trait.Manco || trait == Trait.Sanguinario || trait == Trait.Sabio) return false;
         return !BirthTraitsClash(trait, Trait.Fuerte, Trait.Debil)
             && !BirthTraitsClash(trait, Trait.Rapido, Trait.Lento)
             && !BirthTraitsClash(trait, Trait.Gloton, Trait.Desganado)
@@ -228,7 +236,15 @@ public partial class Unit
             case Trait.Lerdo: return "Golpe en la cabeza: más lento y débil.";
             case Trait.Manco: return "Amputación de brazo: sin escudo.";
             case Trait.Sanguinario: return "Gana daño y furia con cada herida sangrante.";
-            case Trait.Sabio: return "Ha sobrevivido mucho tiempo. (Efecto pendiente)";
+            case Trait.Sabio: return "Ha sobrevivido mucho tiempo.";
+            case Trait.Pacifista: return "No pelea ni entra en furia; evita la violencia.";
+            case Trait.AmanteNaturaleza: return "Trabaja a media velocidad en granjas y minas; se cura 1 PV/s.";
+            case Trait.Resistente: return "Acumula cansancio más lentamente.";
+            case Trait.Trabajador: return "Consume menos energía al trabajar.";
+            case Trait.Perezoso: return "Se cansa más rápido al trabajar.";
+            case Trait.Noctambulo: return "Mantiene su actividad durante la noche.";
+            case Trait.Sociable: return "Disfruta más de la compañía.";
+            case Trait.Solitario: return "Prefiere pasar tiempo a solas.";
             default: return "Rasgo sin descripción.";
         }
     }
