@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 1 hora de juego = 10 segundos reales de juego. El reloj empieza a las 08:00.
+// El reloj empieza a las 08:00; la duración de cada hora se configura en SimulationBalance.
 public class DayNight : MonoBehaviour
 {
     public static float SecondsPerGameHour => WorldManager.Balance.secondsPerGameHour;
