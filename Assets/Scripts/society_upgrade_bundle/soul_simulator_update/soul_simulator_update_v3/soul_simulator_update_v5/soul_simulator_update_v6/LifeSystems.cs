@@ -105,9 +105,10 @@ public class NaturalCave : MonoBehaviour
             int deposits = Random.Range(3, 6);
             for (int d = 0; d < deposits; d++)
             {
-                Vector2 local = Random.insideUnitCircle * 9f;
+                Vector2 local = Random.insideUnitCircle * 3.8f;
                 Kind mineral = Random.value < .58f ? Kind.Piedra : Random.value < .78f ? Kind.Hierro : Kind.Diamante;
-                ResourceNode.Create(position + new Vector3(local.x, 0f, local.y), mineral);
+                ResourceNode deposit = ResourceNode.Create(position + new Vector3(local.x, 0f, local.y), mineral);
+                deposit.MarkAsCaveDeposit();
             }
         }
     }
