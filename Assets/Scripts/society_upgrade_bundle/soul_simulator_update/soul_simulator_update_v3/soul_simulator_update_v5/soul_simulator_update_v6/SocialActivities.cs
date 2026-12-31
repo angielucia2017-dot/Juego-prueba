@@ -83,3 +83,20 @@ public partial class SocialSystem
         ShowSpeech(b, romantic ? "¡Claro, vamos!" : "¡Buena idea!");
     }
 }
+    void OnGUI()
+    {
+        if (Camera.main == null) return;
+        foreach (Unit unit in Unit.All.ToArray())
+        {
+            if (unit == null || !bubbles.TryGetValue(unit, out SpeechBubble bubble)) continue;
+            if (Time.time >= bubble.until) { bubbles.Remove(unit); continue; }
+            Vector3 screen = Camera.main.WorldToScreenPoint(unit.transform.position + Vector3.up * 3.05f);
+            if (screen.z <= 0f) continue;
+            float width = Mathf.Clamp(90f + bubble.text.Length * 4.2f, 120f, 250f);
+            Rect rect = new Rect(screen.x - width * .5f, Screen.height - screen.y - 38f, width, 34f);
+            GUI.color = new Color(1f, 1f, 1f, .96f);
+            GUI.Box(rect, bubble.text);
+            GUI.color = Color.white;
+        }
+    }
+}
