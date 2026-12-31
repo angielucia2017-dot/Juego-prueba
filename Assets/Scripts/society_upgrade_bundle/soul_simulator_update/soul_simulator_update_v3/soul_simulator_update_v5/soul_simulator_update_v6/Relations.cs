@@ -396,7 +396,6 @@ public partial class Unit
         GUI.EndScrollView();
     }
 }
-}
 
 // Se crea solo al dar Play.
 public partial class SocialSystem : MonoBehaviour
