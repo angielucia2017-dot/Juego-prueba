@@ -89,6 +89,8 @@ public class SimulationBalance
     [Range(0f, 1f)] public float flirtChanceWhenFlirty = .50f;
 
     [Header("Criminalidad y asesinatos")]
+    [Tooltip("Un ciudadano por debajo de este ánimo puede intentar cometer un delito.")]
+    [Range(0f, 100f)] public float crimeHappinessThreshold = 35f;
     [Tooltip("Probabilidad de intentar cometer un delito en cada revisión cívica, si está descontento.")]
     [Range(0f, 1f)] public float crimeAttemptChancePerCheck = .04f;
     [Tooltip("Opinión máxima hacia una víctima para considerarla objetivo de venganza/asesinato.")]
