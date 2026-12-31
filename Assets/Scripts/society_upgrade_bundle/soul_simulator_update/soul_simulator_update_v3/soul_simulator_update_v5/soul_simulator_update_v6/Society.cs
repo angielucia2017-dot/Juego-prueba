@@ -53,7 +53,7 @@ public partial class Society
     readonly LineRenderer border;
     readonly List<LineRenderer> capturedBorders = new List<LineRenderer>();
 
-    public int Warriors => members.Count(member => member.role == Role.Guerrero);
+    public int Warriors => members.Count(member => member.role == Role.Guerrero && !member.HasTrait(Trait.Pacifista));
     public int Farmers => members.Count(member => member.role == Role.Granjero);
     public int Miners => members.Count(member => member.role == Role.Minero);
     public float FamilyGold => families.Where(family => family != null).Sum(family => family.gold);
