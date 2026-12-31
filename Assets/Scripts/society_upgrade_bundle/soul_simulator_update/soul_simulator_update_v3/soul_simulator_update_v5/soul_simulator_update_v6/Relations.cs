@@ -399,7 +399,7 @@ public partial class Unit
 }
 
 // Se crea solo al dar Play.
-public class SocialSystem : MonoBehaviour
+public partial class SocialSystem : MonoBehaviour
 {
     readonly HashSet<Unit> registered = new HashSet<Unit>();
     float next;
