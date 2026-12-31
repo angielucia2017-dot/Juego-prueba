@@ -82,7 +82,7 @@ public partial class SocialSystem
         ShowSpeech(a, romantic ? "¿Damos un paseo juntos?" : "Vamos a caminar un rato.");
         ShowSpeech(b, romantic ? "¡Claro, vamos!" : "¡Buena idea!");
     }
-}
+
     void OnGUI()
     {
         if (Camera.main == null) return;
