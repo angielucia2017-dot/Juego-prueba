@@ -126,11 +126,18 @@ public class CivicSystem : MonoBehaviour
 
     void Crime(Society s)
     {
+        SimulationBalance balance = WorldManager.Balance;
         foreach (Unit u in s.members.ToList())
         {
-            if (u == null || u.Happiness >= 35f || u.role == Role.Gobierno || Random.value > .04f) continue;
-            Unit victim = s.members.FirstOrDefault(v => v != u && u.OpinionOf(v) <= -40f);
-            if (victim != null)
+            if (u == null || u.Happiness >= 35f || u.role == Role.Gobierno
+                || Random.value > balance.crimeAttemptChancePerCheck) continue;
+
+            Unit victim = s.members.FirstOrDefault(v => v != u
+                && u.OpinionOf(v) <= balance.assassinationOpinionThreshold);
+            bool murdered = victim != null
+                && Random.value < balance.assassinationChanceWhenGrudgeTargetExists;
+
+            if (murdered)
             {
                 PlayerTools.Log(u.unitName + " asesinó a " + victim.unitName + " por venganza");
                 SocialSystem.OnKill(u, victim); // sus familiares lo recordarán
@@ -142,8 +149,9 @@ public class CivicSystem : MonoBehaviour
                 u.ChangeHappiness(10f);
                 PlayerTools.Log(u.unitName + " robó comida");
             }
-            if (s.Warriors == 0 || Random.value > .6f) continue;
-            if (victim != null && Random.value < .5f)
+
+            if (s.Warriors == 0) continue;
+            if (Random.value < balance.criminalExecutionChance)
             {
                 PlayerTools.Log(u.unitName + " fue ejecutado");
                 u.Die();
@@ -151,7 +159,7 @@ public class CivicSystem : MonoBehaviour
             else
             {
                 Building prison = Building.Get(s, 1);
-                if (prison != null) u.Arrest(prison.transform.position, victim != null ? 200f : 60f);
+                if (prison != null) u.Arrest(prison.transform.position, murdered ? 200f : 60f);
             }
         }
     }
