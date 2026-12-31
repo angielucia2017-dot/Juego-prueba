@@ -11,6 +11,8 @@ public class ResourceNode : MonoBehaviour
 
     public Kind kind;
     public Society Owner => owner;
+    public bool IsCaveDeposit { get; private set; }
+    public void MarkAsCaveDeposit() => IsCaveDeposit = true;
     public ProductionStructure FishingPost { get; set; }
 
     float remaining;
