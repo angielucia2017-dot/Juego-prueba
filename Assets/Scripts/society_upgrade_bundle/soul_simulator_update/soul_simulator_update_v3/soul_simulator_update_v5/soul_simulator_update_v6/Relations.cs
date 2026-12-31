@@ -228,7 +228,9 @@ public partial class Unit
             partner.Remember(third, MemoryKind.Celos);
             partner.Think(cheater.unitName + " me fue infiel", -25f, 600f);
             PlayerTools.Log(partner.unitName + " descubrió la infidelidad de " + cheater.unitName);
-            if (Random.value < (partner.Is(Personality.Celoso) ? .9f : .5f)) partner.BreakUp("infidelidad");
+            if (Random.value < (partner.Is(Personality.Celoso)
+                ? WorldManager.Balance.jealousBreakupChanceOnInfidelity
+                : WorldManager.Balance.breakupChanceOnInfidelity)) partner.BreakUp("infidelidad");
             if (partner.Is(Personality.Celoso)
                 && Random.value < WorldManager.Balance.jealousBrawlChance) partner.Brawl(third);
         }
@@ -281,7 +283,8 @@ public partial class Unit
         if (Lover.society != society) { BreakUp("la distancia"); return; }
 
         float opinion = OpinionOf(Lover), time = Time.time - stageSince;
-        if (opinion < -10f && Random.value < .15f) { BreakUp("ya no se soportan"); return; }
+        if (opinion < -10f && Random.value < WorldManager.Balance.breakupChanceWhenOpinionLow)
+        { BreakUp("ya no se soportan"); return; }
         if (Stage == Romance.Novios && time > 180f && opinion > 30f)
         {
             Unit other = Lover;
