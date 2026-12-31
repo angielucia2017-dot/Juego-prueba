@@ -685,7 +685,7 @@ public partial class Unit : MonoBehaviour
     ResourceNode SelectWeightedMineralNode(ResourceNode avoid)
     {
         List<ResourceNode> available = ResourceNode.All.Where(resource => resource != null && resource.Available
-            && resource.IsMineral && CanMine(resource.kind) && CanAccessDiplomaticMiningNode(resource)).ToList();
+            && resource.IsMineral && resource.IsCaveDeposit && CanMine(resource.kind) && CanAccessDiplomaticMiningNode(resource)).ToList();
         if (available.Count == 0) return null;
 
         // Distribución solicitada: nivel 1 solo piedra; nivel 2 60/40; nivel 3 40/40/20.
