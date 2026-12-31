@@ -24,7 +24,7 @@ public partial class Unit
     static readonly (float delta, float duration, int stacks)[] MemoryRules =
     {
         (8f, 300f, 4), (-20f, 600f, 3), (5f, 200f, 3), (15f, 900f, 3), (40f, 1800f, 1), (-80f, 3600f, 2), (-10f, 1200f, 3), (30f, 3600f, 1),
-        (12f, 600f, 4), (-15f, 600f, 2), (-35f, 1500f, 1), (-60f, 2400f, 1), (-25f, 900f, 2), (-25f, 900f, 3), (-6f, 600f, 3), (-20f, 1800f, 1), (-8f, 900f, 3)
+        (12f, 600f, 4), (-15f, 600f, 2), (-35f, 1500f, 1), (-60f, 2400f, 1), (-25f, 900f, 2), (-25f, 900f, 3), (-6f, 600f, 3), (-20f, 1800f, 1), (-8f, 900f, 3), (18f, 2400f, 3)
     };
 
     public readonly Dictionary<Unit, List<SocialMemory>> memories = new Dictionary<Unit, List<SocialMemory>>();
@@ -103,7 +103,8 @@ public partial class Unit
             case MemoryKind.Pelea: return "Se pelearon";
             case MemoryKind.Envidia: return "Sintió envidia";
             case MemoryKind.Herencia: return "Disputa por una herencia";
-            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";\n            case MemoryKind.Boda: return "Asistieron a una boda";
+            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";
+            case MemoryKind.Boda: return "Asistieron a una boda";
             default: return kind.ToString();
         }
     }
@@ -119,7 +120,8 @@ public partial class Unit
             case MemoryKind.Rechazo: return "Creo que no estamos en la misma sintonía...";
             case MemoryKind.Pelea: return "¡No vuelvas a hacerlo!";
             case MemoryKind.LuchaJuntos: return "¡Cubramos ese flanco!";
-            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";\n            case MemoryKind.Boda: return "¡Que vivan los novios!";
+            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";
+            case MemoryKind.Boda: return "¡Que vivan los novios!";
             default: return kind == MemoryKind.Envidia ? "Ojalá tuviera eso..." : "";
         }
     }
