@@ -268,6 +268,7 @@ public partial class Unit : MonoBehaviour
         if (MentalRoutine()) return;
         if (HandleSleep()) return;
         if (HumanityRoutine()) return;
+        if (SocialActivityRoutine()) return;
 
         if (society == null) { Seek(); return; }
 
