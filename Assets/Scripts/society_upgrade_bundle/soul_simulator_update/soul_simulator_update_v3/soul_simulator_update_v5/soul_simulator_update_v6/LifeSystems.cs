@@ -5,7 +5,6 @@ using UnityEngine;
 public partial class Unit
 {
     float energy = -1f;
-    float nextLifeBirthCheck;
     public float Energy
     {
         get
@@ -15,6 +14,21 @@ public partial class Unit
         }
     }
 
+    float childHealthVariation = 1f, childDamageVariation = 1f, childSpeedVariation = 1f, childHungerVariation = 1f, childResistanceVariation = 1f;
+    public float ChildHealthVariation => childHealthVariation;
+    public float ChildDamageVariation => childDamageVariation;
+    public float ChildSpeedVariation => childSpeedVariation;
+    public float ChildHungerVariation => childHungerVariation;
+    public float ChildResistanceVariation => childResistanceVariation;
+    public void InitializeChildVariations()
+    {
+        if (!HasParents) return;
+        childHealthVariation = Random.Range(.75f, 1.25f);
+        childDamageVariation = Random.Range(.75f, 1.25f);
+        childSpeedVariation = Random.Range(.75f, 1.25f);
+        childHungerVariation = Random.Range(.75f, 1.25f);
+        childResistanceVariation = Random.Range(.75f, 1.25f);
+    }
     public float LifeVisualScale => IsChild
         ? Mathf.Lerp(WorldManager.Balance.childScaleMultiplier, 1f, AgeProgress) : 1f;
 
@@ -62,29 +76,7 @@ public partial class Unit
         return false;
     }
 
-    void TickReproduction()
-    {
-        if (society == null || Partner == null || Partner.society != society || IsChild || Partner.IsChild
-            || HasTrait(Trait.Pacifista) && Partner.HasTrait(Trait.Pacifista)) return;
-        if (Time.time < nextLifeBirthCheck) return;
-        nextLifeBirthCheck = Time.time + WorldManager.Balance.birthCheckInterval;
-        if (Random.value > WorldManager.Balance.birthChancePerCheck) return;
-        if (Vector3.Distance(transform.position, Partner.transform.position) > 8f) return;
 
-        Family familyUnit = Family.FormPair(society, this, Partner);
-        Vector2 offset = Random.insideUnitCircle * 2f;
-        Unit child = Unit.Create((transform.position + Partner.transform.position) * .5f
-            + new Vector3(offset.x, 0f, offset.y));
-        child.SetParents(this, Partner);
-        child.GenerateInheritedTraits(this, Partner);
-        child.InitializeHumanProfile();
-        child.energy = WorldManager.Balance.initialEnergy;
-        familyUnit?.AddMember(child);
-        society.Add(child);
-        RecordChildBirth();
-        Partner.RecordChildBirth();
-        PlayerTools.Log(unitName + " y " + Partner.unitName + " tuvieron un hijo: " + child.unitName);
-    }
 }
 
 public class NaturalCave : MonoBehaviour
