@@ -7,7 +7,8 @@ public enum Trait
     Fuerte, Debil, Rapido, Lento, Gloton, Desganado,
     AlmaGuerrera, Grande, Titan, Lisiado,
     OjoDeHalcon, Dormilon, Insomnio,
-    ManosVeloces, Agricultor, Ganadero, Pescador, Lerdo, Manco, Sanguinario, Sabio
+    ManosVeloces, Agricultor, Ganadero, Pescador, Lerdo, Manco, Sanguinario, Sabio,
+    Pacifista, AmanteNaturaleza, Resistente, Trabajador, Perezoso, Noctambulo, Sociable, Solitario
 }
 
 public partial class Unit
@@ -41,15 +42,15 @@ public partial class Unit
     {
         get
         {
-            if (customMaxHp >= 0f) return Mathf.Max(10f, customMaxHp) * PerformanceMultiplier;
+            if (customMaxHp >= 0f) return Mathf.Max(10f, customMaxHp) * PerformanceMultiplier * ChildHealthVariation;
             float value = WorldManager.Balance.baseHealth + (mounted ? WorldManager.Balance.mountedHealthBonus : 0f);
             foreach (Trait trait in traits) value += TraitSettings(trait).healthBonus;
-            return Mathf.Max(10f, value) * PerformanceMultiplier;
+            return Mathf.Max(10f, value) * PerformanceMultiplier * ChildHealthVariation;
         }
     }
 
-    public float SpeedBonus => customSpeedBonus > -900f ? customSpeedBonus : traits.Sum(trait => TraitSettings(trait).speedBonus);
-    public float FoodNeed => customFoodNeed >= 0f ? customFoodNeed : Mathf.Max(.1f, 1f + traits.Sum(trait => TraitSettings(trait).foodNeedBonus));
+    public float SpeedBonus => (customSpeedBonus > -900f ? customSpeedBonus : traits.Sum(trait => TraitSettings(trait).speedBonus));
+    public float FoodNeed => (customFoodNeed >= 0f ? customFoodNeed : Mathf.Max(.1f, 1f + traits.Sum(trait => TraitSettings(trait).foodNeedBonus))) * ChildHungerVariation;
 
     // Cada 50 segundos de práctica de un arma concede un nivel de maestría.
     public float SwordMastery => Mathf.Clamp(swordTrainingSeconds / Mathf.Max(1f, WorldManager.Balance.secondsPerMasteryLevel), 0f, WorldManager.Balance.masteryMaxLevel);
@@ -107,7 +108,7 @@ public partial class Unit
             if (Has(Trait.AlmaGuerrera) && society != null)
                 damage += TraitSettings(Trait.AlmaGuerrera).damagePerWarrior * society.Warriors;
         }
-        return Mathf.Max(1f, damage * PerformanceMultiplier);
+        return Mathf.Max(1f, damage * PerformanceMultiplier * ChildDamageVariation);
     }
 
     public string ToolsText => role == Role.Granjero ? "Azada" :

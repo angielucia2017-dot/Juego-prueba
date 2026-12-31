@@ -66,6 +66,73 @@ public class SimulationBalance
     [Range(1f, 20f)] public float masteryMaxLevel = 10f;
     [Min(1f)] public float trainingSecondsForStrong = 500f;
 
+    [Header("Conducta social y conflictos")]
+    [Tooltip("Probabilidad de que una interacción cercana termine en discusión.")]
+    [Range(0f, 1f)] public float insultBaseChance = .10f;
+    [Tooltip("Aumento de discusión cuando la opinión es negativa.")]
+    [Range(0f, 1f)] public float quarrelNegativeOpinionBonus = .20f;
+    [Tooltip("Aumento de discusión cuando el ciudadano está triste.")]
+    [Range(0f, 1f)] public float quarrelLowHappinessBonus = .15f;
+    [Tooltip("Aumento de discusión por personalidad abrasiva.")]
+    [Range(0f, 1f)] public float quarrelAbrasiveBonus = .20f;
+    [Tooltip("Reducción de discusión por personalidad amable.")]
+    [Range(0f, 1f)] public float quarrelKindnessReduction = .08f;
+    [Tooltip("Probabilidad de responder con golpes después de un insulto.")]
+    [Range(0f, 1f)] public float brawlAfterInsultChance = .25f;
+    [Tooltip("Multiplicador de la probabilidad de pelea para personalidades abrasivas.")]
+    [Range(0f, 3f)] public float abrasiveBrawlMultiplier = 2f;
+    [Tooltip("Probabilidad de que una persona celosa se pelee con la tercera persona al descubrir una infidelidad.")]
+    [Range(0f, 1f)] public float jealousBrawlChance = .75f;
+    [Tooltip("Probabilidad de romper una relación cuando la opinión cae por debajo de -10.")]
+    [Range(0f, 1f)] public float breakupChanceWhenOpinionLow = .15f;
+    [Tooltip("Probabilidad de ruptura al descubrir una infidelidad para una personalidad celosa.")]
+    [Range(0f, 1f)] public float jealousBreakupChanceOnInfidelity = .90f;
+    [Tooltip("Probabilidad de ruptura al descubrir una infidelidad para otras personalidades.")]
+    [Range(0f, 1f)] public float breakupChanceOnInfidelity = .50f;
+    [Tooltip("Probabilidad de coquetear al interactuar con alguien compatible.")]
+    [Range(0f, 1f)] public float flirtChance = .20f;
+    [Tooltip("Probabilidad de coquetear para una personalidad coqueta.")]
+    [Range(0f, 1f)] public float flirtChanceWhenFlirty = .50f;
+
+    [Header("Criminalidad y asesinatos")]
+    [Tooltip("Un ciudadano por debajo de este ánimo puede intentar cometer un delito.")]
+    [Range(0f, 100f)] public float crimeHappinessThreshold = 35f;
+    [Tooltip("Probabilidad de intentar cometer un delito en cada revisión cívica, si está descontento.")]
+    [Range(0f, 1f)] public float crimeAttemptChancePerCheck = .04f;
+    [Tooltip("Opinión máxima hacia una víctima para considerarla objetivo de venganza/asesinato.")]
+    [Range(-100f, 0f)] public float assassinationOpinionThreshold = -40f;
+    [Tooltip("Probabilidad de asesinar al objetivo cuando se intenta un delito y existe un enemigo personal.")]
+    [Range(0f, 1f)] public float assassinationChanceWhenGrudgeTargetExists = 1f;
+    [Tooltip("Probabilidad de ejecutar al criminal cuando la sociedad tiene guerreros.")]
+    [Range(0f, 1f)] public float criminalExecutionChance = .60f;
+
+    [Header("Ritmo del mundo y vida social")]
+    [Min(5f)] public float secondsPerGameHour = 20f;
+    [Min(1f)] public float socialWalkDuration = 22f;
+    [Min(0f)] public float socialWalkChance = .18f;
+    [Min(0f)] public float romanticWalkChance = .45f;
+
+    [Header("Infancia, cansancio y reproducción")]
+    [Min(10f)] public float childDurationSeconds = 240f;
+    [Range(.1f, .9f)] public float childScaleMultiplier = .55f;
+    [Range(0f, 100f)] public float wakeEnergyThreshold = 85f;
+    [Range(.1f, 1f)] public float resilientFatigueMultiplier = .7f;
+    [Range(.1f, 2f)] public float workerFatigueMultiplier = .75f;
+    [Range(1f, 3f)] public float lazyFatigueMultiplier = 1.4f;
+    [Min(1)] public int naturalCaveCount = 14;
+    [Range(.1f, .9f)] public float childPerformanceMultiplier = .5f;
+    [Range(0f, 100f)] public float initialEnergy = 100f;
+    [Range(0f, 10f)] public float naturalFatiguePerSecond = .035f;
+    [Range(0f, 10f)] public float workFatiguePerSecond = .11f;
+    [Range(0f, 10f)] public float combatFatiguePerSecond = .18f;
+    [Range(0f, 10f)] public float restingRecoveryPerSecond = .55f;
+    [Range(1f, 99f)] public float lowEnergyThreshold = 40f;
+    [Range(0f, 1f)] public float exhaustedPerformanceMultiplier = .55f;
+    [Range(0f, 100f)] public float forcedRestThreshold = 12f;
+    [Min(1f)] public float birthCheckInterval = 120f;
+    [Range(0f, 1f)] public float birthChancePerCheck = .25f;
+    [Min(0f)] public float natureHealingPerSecond = 1f;
+
     [Header("Trabajo, minería y economía")]
     [Min(.1f)] public float collectionSeconds = 5f;
     [Min(.1f)] public float miningSeconds = 10f;
@@ -100,6 +167,13 @@ public class SimulationBalance
     [Min(1f)] public float fastHandsHealRate = 2.5f;
     [Range(5, 40)] public int patientsPerDoctor = 5;
     [Min(1f)] public float woundHalveInterval = 1f;
+    [Header("Migración y rebeliones")]
+    [Tooltip("Si se desactiva, ningún grupo podrá separarse para fundar un reino rebelde.")]
+    public bool enableRebellions = true;
+    [Min(8)] public int minimumRebellionMembers = 8;
+    [Tooltip("Tiempo mínimo que una persona debe esperar antes de volver a emigrar.")]
+    [Min(0f)] public float emigrationCooldownSeconds = 600f;
+
     [Header("Preparación, diplomacia y guerra")]
     [Min(0f)] public float preparationSecondsToReady = 300f;
     [Min(0f)] public float minimumPreparationSeconds = 600f;
@@ -190,7 +264,15 @@ public class SimulationBalance
         new TraitBalance(Trait.ManosVeloces, attack: .75f, collection: .5f, mining: .5f),
         new TraitBalance(Trait.Agricultor, collection: .75f),
         new TraitBalance(Trait.Ganadero, collection: .75f),
-        new TraitBalance(Trait.Pescador, collection: .75f)
+        new TraitBalance(Trait.Pescador, collection: .75f),
+        new TraitBalance(Trait.Pacifista),
+        new TraitBalance(Trait.AmanteNaturaleza),
+        new TraitBalance(Trait.Resistente),
+        new TraitBalance(Trait.Trabajador),
+        new TraitBalance(Trait.Perezoso),
+        new TraitBalance(Trait.Noctambulo),
+        new TraitBalance(Trait.Sociable),
+        new TraitBalance(Trait.Solitario)
     };
 
     public TraitBalance GetTrait(Trait trait)

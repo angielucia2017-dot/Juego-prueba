@@ -126,11 +126,18 @@ public class CivicSystem : MonoBehaviour
 
     void Crime(Society s)
     {
+        SimulationBalance balance = WorldManager.Balance;
         foreach (Unit u in s.members.ToList())
         {
-            if (u == null || u.Happiness >= 35f || u.role == Role.Gobierno || Random.value > .04f) continue;
-            Unit victim = s.members.FirstOrDefault(v => v != u && u.OpinionOf(v) <= -40f);
-            if (victim != null)
+            if (u == null || u.Happiness >= balance.crimeHappinessThreshold || u.role == Role.Gobierno
+                || Random.value > balance.crimeAttemptChancePerCheck) continue;
+
+            Unit victim = s.members.FirstOrDefault(v => v != u
+                && u.OpinionOf(v) <= balance.assassinationOpinionThreshold);
+            bool murdered = victim != null
+                && Random.value < balance.assassinationChanceWhenGrudgeTargetExists;
+
+            if (murdered)
             {
                 PlayerTools.Log(u.unitName + " asesinó a " + victim.unitName + " por venganza");
                 SocialSystem.OnKill(u, victim); // sus familiares lo recordarán
@@ -142,8 +149,9 @@ public class CivicSystem : MonoBehaviour
                 u.ChangeHappiness(10f);
                 PlayerTools.Log(u.unitName + " robó comida");
             }
-            if (s.Warriors == 0 || Random.value > .6f) continue;
-            if (victim != null && Random.value < .5f)
+
+            if (s.Warriors == 0) continue;
+            if (Random.value < balance.criminalExecutionChance)
             {
                 PlayerTools.Log(u.unitName + " fue ejecutado");
                 u.Die();
@@ -151,7 +159,7 @@ public class CivicSystem : MonoBehaviour
             else
             {
                 Building prison = Building.Get(s, 1);
-                if (prison != null) u.Arrest(prison.transform.position, victim != null ? 200f : 60f);
+                if (prison != null) u.Arrest(prison.transform.position, murdered ? 200f : 60f);
             }
         }
     }
@@ -161,7 +169,7 @@ public class CivicSystem : MonoBehaviour
         if (Random.value > .3f) return;
         bool war = s.enemies.Count > 0;
         bool hungry = s.food < s.members.Count;
-        List<Unit> unhappy = s.members.Where(u => u.role != Role.Gobierno && !u.Migrating && u.Happiness < (war ? 25f : 35f)).ToList();
+        List<Unit> unhappy = s.members.Where(u => u.role != Role.Gobierno && !u.Migrating && u.CanEmigrate && u.Happiness < (war ? 25f : 35f)).ToList();
         if (unhappy.Count == 0 && !hungry) return;
 
         List<Unit> group = unhappy;
@@ -169,13 +177,15 @@ public class CivicSystem : MonoBehaviour
         {
             Unit head = unhappy.FirstOrDefault() ?? s.members.FirstOrDefault(u => u.role != Role.Gobierno);
             if (head == null || head.family == null) return;
-            group = head.family.members.Where(u => u != null && u.society == s && u.role != Role.Gobierno && !u.Migrating).ToList();
+            group = head.family.members.Where(u => u != null && u.society == s && u.role != Role.Gobierno && !u.Migrating && u.CanEmigrate).ToList();
         }
         if (group.Count == 0 || group.Count > s.members.Count / 2) return;
 
+        SimulationBalance balance = WorldManager.Balance;
+        bool canRebel = balance.enableRebellions && group.Count >= Mathf.Max(8, balance.minimumRebellionMembers);
         Society refuge = WorldManager.Societies.FirstOrDefault(o => o != s && !s.enemies.ContainsKey(o) && o.food > o.members.Count * 2f);
-        if (group.Count >= 5) refuge = null; // grupo grande: rebelión y reino propio
-        if (refuge == null && group.Count < 3) return;
+        if (canRebel) refuge = null; // solo grupos suficientemente grandes pueden fundar un reino
+        if (refuge == null && !canRebel) return;
 
         Vector3 goal = refuge != null ? refuge.center : FreeLand();
         foreach (Unit u in group) u.Emigrate(goal, refuge);
@@ -203,9 +213,18 @@ public partial class Unit
     Vector3 jailSpot, migrateTo;
     Society refuge;
     public bool Migrating { get; private set; }
+    float nextEmigrationAllowedAt;
+    public bool CanEmigrate => Time.time >= nextEmigrationAllowedAt;
 
     public void Arrest(Vector3 spot, float seconds) { jailSpot = spot; jailedUntil = Time.time + seconds; }
-    public void Emigrate(Vector3 goal, Society destination) { migrateTo = goal; refuge = destination; Migrating = true; }
+    public void Emigrate(Vector3 goal, Society destination)
+    {
+        if (!CanEmigrate || Migrating) return;
+        migrateTo = goal;
+        refuge = destination;
+        Migrating = true;
+        nextEmigrationAllowedAt = Time.time + Mathf.Max(0f, WorldManager.Balance.emigrationCooldownSeconds);
+    }
 
     bool CivicActivity()
     {

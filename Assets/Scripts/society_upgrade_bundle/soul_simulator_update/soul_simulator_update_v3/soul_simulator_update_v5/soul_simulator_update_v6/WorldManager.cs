@@ -68,6 +68,7 @@ public class WorldManager : MonoBehaviour
         DayNight dayNight = FindObjectOfType<DayNight>();
         if (dayNight == null) dayNight = gameObject.AddComponent<DayNight>();
         dayNight.PopulateWorld(true);
+        NaturalCave.Generate(Balance.naturalCaveCount, Half);
         Water.Spawn();
         if (!GetComponent<DiplomacySystem>()) gameObject.AddComponent<DiplomacySystem>();
         if (!GetComponent<DiplomacyHUD>()) gameObject.AddComponent<DiplomacyHUD>();

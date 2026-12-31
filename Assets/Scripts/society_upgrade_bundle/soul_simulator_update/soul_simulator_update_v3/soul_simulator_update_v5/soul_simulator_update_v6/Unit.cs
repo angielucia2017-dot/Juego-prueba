@@ -222,7 +222,8 @@ public partial class Unit : MonoBehaviour
 
     void Update()
     {
-        ApplySeparation(); // NUEVO: evitar solapamiento
+        ApplySeparation(); // evitar solapamiento
+        if (LifeSystemsRoutine()) return;
         cooldown -= Time.deltaTime;
 
         // Animación de golpe (Squash & Stretch con pivote en la base)
@@ -230,8 +231,8 @@ public partial class Unit : MonoBehaviour
         {
             attackAnimTimer -= Time.deltaTime;
             float t = attackAnimTimer / 0.25f; // De 1 a 0
-            float baseScale = Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
-                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f;
+            float baseScale = LifeVisualScale * (Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
+                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f);
 
             // CLAVE: Guardamos la rotación Y actual para no perder hacia dónde mira la unidad
             float currentYaw = transform.eulerAngles.y;
@@ -254,8 +255,8 @@ public partial class Unit : MonoBehaviour
         {
             // Si no está animando un golpe, solo aseguramos la escala base.
             // NO tocamos la rotación: dejamos que MoveTo() o el entrenamiento la controlen.
-            float baseScale = Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
-                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f;
+            float baseScale = LifeVisualScale * (Has(Trait.Titan) ? TraitSettings(Trait.Titan).scaleMultiplier :
+                              Has(Trait.Grande) ? TraitSettings(Trait.Grande).scaleMultiplier : 1f);
 
             // Pequeño check para evitar asignaciones innecesarias cada frame
             if (transform.localScale.x != baseScale)
@@ -267,6 +268,7 @@ public partial class Unit : MonoBehaviour
         if (MentalRoutine()) return;
         if (HandleSleep()) return;
         if (HumanityRoutine()) return;
+        if (SocialActivityRoutine()) return;
 
         if (society == null) { Seek(); return; }
 
@@ -378,7 +380,7 @@ public partial class Unit : MonoBehaviour
             speed *= (1f + WorldManager.Balance.woundedFleeSpeedBonus);
         }
 
-        speed *= PerformanceMultiplier * LegFactor;
+        speed *= PerformanceMultiplier * ChildSpeedVariation * LegFactor;
         if (mounted && role == Role.Guerrero) speed *= 1.7f;
         if (society != null) speed *= society.SpeedFactor(role);
 
@@ -471,7 +473,7 @@ public partial class Unit : MonoBehaviour
             productionSite = stocked;
             node = null;
             if (!MoveTo(stocked.transform.position, 2f, 4.5f)) return;
-            work += Time.deltaTime;
+            work += Time.deltaTime * PerformanceMultiplier;
             if (work < CollectionDuration(false, stocked.kind)) return;
             work = 0f;
             float collected = stocked.CollectFood();
@@ -654,9 +656,10 @@ public partial class Unit : MonoBehaviour
         }
 
         if (!MoveTo(node.transform.position, 1.8f, 4.5f)) { miningNodeSelectedAt = Time.time; return; }
-        work += Time.deltaTime;
+        work += Time.deltaTime * PerformanceMultiplier;
         float miningDuration = WorldManager.Balance.miningSeconds;
         foreach (Trait trait in traits) miningDuration *= WorldManager.Balance.GetTrait(trait).miningTimeMultiplier;
+        if (Has(Trait.AmanteNaturaleza)) miningDuration *= 2f;
         miningDuration = Mathf.Max(.2f, miningDuration);
         if (work < miningDuration) return;
 
@@ -683,13 +686,14 @@ public partial class Unit : MonoBehaviour
     ResourceNode SelectWeightedMineralNode(ResourceNode avoid)
     {
         List<ResourceNode> available = ResourceNode.All.Where(resource => resource != null && resource.Available
-            && resource.IsMineral && CanMine(resource.kind) && CanAccessDiplomaticMiningNode(resource)).ToList();
+            && resource.IsMineral && resource.IsCaveDeposit && CanMine(resource.kind) && CanAccessDiplomaticMiningNode(resource)).ToList();
         if (available.Count == 0) return null;
 
-        // Pesos solicitados: nivel 1 = 40/60; nivel 2 = 30/30/40.
-        float stoneWeight = MinerLevel >= 2 ? 30f : MinerLevel == 1 ? 40f : 100f;
-        float ironWeight = MinerLevel >= 2 ? 30f : MinerLevel == 1 ? 60f : 0f;
-        float diamondWeight = MinerLevel >= 2 ? 40f : 0f;
+        // Distribución solicitada: nivel 1 solo piedra; nivel 2 60/40; nivel 3 40/40/20.
+        int miningTier = MinerLevel + 1;
+        float stoneWeight = miningTier >= 3 ? 40f : miningTier == 2 ? 60f : 100f;
+        float ironWeight = miningTier >= 3 ? 40f : miningTier == 2 ? 40f : 0f;
+        float diamondWeight = miningTier >= 3 ? 20f : 0f;
         if (!available.Any(resource => resource.kind == Kind.Piedra)) stoneWeight = 0f;
         if (!available.Any(resource => resource.kind == Kind.Hierro)) ironWeight = 0f;
         if (!available.Any(resource => resource.kind == Kind.Diamante)) diamondWeight = 0f;
@@ -895,7 +899,7 @@ public partial class Unit : MonoBehaviour
     }
     void Fight()
     {
-        if (society == null) return;
+        if (society == null || Has(Trait.Pacifista)) return;
         // Resetear bandera cuando termina la guerra (transición guerra -> paz)
         if (society.enemies.Count == 0 && usedHospitalThisWar)
         {
@@ -1172,7 +1176,7 @@ public partial class Unit : MonoBehaviour
     public void TakeDamage(float damage, Society attacker, Unit attackerUnit)
     {
         if (IsProtected && attacker != null) return;
-        float resolvedDamage = ResolveHit(damage, attackerUnit);
+        float resolvedDamage = ResolveHit(damage * (Has(Trait.AmanteNaturaleza) ? 1f : 1f / Mathf.Max(.1f, ChildResistanceVariation)), attackerUnit);
         if (resolvedDamage > MaxHp * 0.3f || lastPart == 0)
         {
             RTSCamera cam = Camera.main != null ? Camera.main.GetComponent<RTSCamera>() : null;

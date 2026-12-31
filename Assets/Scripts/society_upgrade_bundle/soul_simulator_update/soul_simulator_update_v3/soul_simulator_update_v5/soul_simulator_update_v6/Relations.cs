@@ -5,7 +5,7 @@ using UnityEngine;
 public enum MemoryKind
 {
     Charla, Insulto, ComidaCompartida, LuchaJuntos, SalvoMiVida, MataronSerQuerido, VioMorir, NacioHijo,
-    Cita, Rechazo, Ruptura, Infidelidad, Celos, Pelea, Envidia, Herencia, RencorFamiliar
+    Cita, Rechazo, Ruptura, Infidelidad, Celos, Pelea, Envidia, Herencia, RencorFamiliar, Boda
 }
 public enum BondType { Enemigo, Rival, Neutral, Conocido, Amigo, AmigoCercano, Familia, Pareja, Amorio }
 public enum Personality { Amable, Abrasivo, Celoso, Coqueto, Leal, Envidioso }
@@ -24,10 +24,20 @@ public partial class Unit
     static readonly (float delta, float duration, int stacks)[] MemoryRules =
     {
         (8f, 300f, 4), (-20f, 600f, 3), (5f, 200f, 3), (15f, 900f, 3), (40f, 1800f, 1), (-80f, 3600f, 2), (-10f, 1200f, 3), (30f, 3600f, 1),
-        (12f, 600f, 4), (-15f, 600f, 2), (-35f, 1500f, 1), (-60f, 2400f, 1), (-25f, 900f, 2), (-25f, 900f, 3), (-6f, 600f, 3), (-20f, 1800f, 1), (-8f, 900f, 3)
+        (12f, 600f, 4), (-15f, 600f, 2), (-35f, 1500f, 1), (-60f, 2400f, 1), (-25f, 900f, 2), (-25f, 900f, 3), (-6f, 600f, 3), (-20f, 1800f, 1), (-8f, 900f, 3), (18f, 2400f, 3)
     };
 
     public readonly Dictionary<Unit, List<SocialMemory>> memories = new Dictionary<Unit, List<SocialMemory>>();
+    public readonly Dictionary<Unit, List<SocialHistoryEntry>> socialHistory = new Dictionary<Unit, List<SocialHistoryEntry>>();
+    Unit selectedSocialPerson;
+    Vector2 socialHistoryScroll;
+
+    public sealed class SocialHistoryEntry
+    {
+        public MemoryKind kind;
+        public float time;
+        public string description;
+    }
     readonly List<(string text, float value, float until)> thoughts = new List<(string, float, float)>();
     Personality[] personality;
     public Unit Lover { get; private set; }
@@ -66,6 +76,54 @@ public partial class Unit
         var rule = MemoryRules[(int)kind];
         if (list.Count(m => m.kind == kind) >= rule.stacks) list.Remove(list.First(m => m.kind == kind));
         list.Add(new SocialMemory { kind = kind, delta = rule.delta, duration = rule.duration, createdAt = Time.time });
+        if (!socialHistory.TryGetValue(other, out List<SocialHistoryEntry> history))
+            socialHistory[other] = history = new List<SocialHistoryEntry>();
+        history.Add(new SocialHistoryEntry { kind = kind, time = Time.time, description = HistoryText(kind, other) });
+        if (history.Count > 120) history.RemoveAt(0);
+        SocialSystem.ShowSpeech(this, SpeechText(kind));
+    }
+
+    string HistoryText(MemoryKind kind, Unit other)
+    {
+        switch (kind)
+        {
+            case MemoryKind.Charla: return "Conversaron";
+            case MemoryKind.Insulto: return other.unitName + " le insultó";
+            case MemoryKind.ComidaCompartida: return "Compartieron comida";
+            case MemoryKind.LuchaJuntos: return "Lucharon juntos";
+            case MemoryKind.SalvoMiVida: return other.unitName + " le salvó la vida";
+            case MemoryKind.MataronSerQuerido: return "Mataron a alguien querido";
+            case MemoryKind.VioMorir: return "Presenció una muerte";
+            case MemoryKind.NacioHijo: return "Nació su hijo/a";
+            case MemoryKind.Cita: return "Tuvieron una cita o momento romántico";
+            case MemoryKind.Rechazo: return "Fue rechazado/a";
+            case MemoryKind.Ruptura: return "Terminaron su relación";
+            case MemoryKind.Infidelidad: return "Hubo una infidelidad";
+            case MemoryKind.Celos: return "Sintió celos";
+            case MemoryKind.Pelea: return "Se pelearon";
+            case MemoryKind.Envidia: return "Sintió envidia";
+            case MemoryKind.Herencia: return "Disputa por una herencia";
+            case MemoryKind.RencorFamiliar: return "Surgió rencor familiar";
+            case MemoryKind.Boda: return "Asistieron a una boda";
+            default: return kind.ToString();
+        }
+    }
+
+    string SpeechText(MemoryKind kind)
+    {
+        switch (kind)
+        {
+            case MemoryKind.Charla: return Random.value < .5f ? "¡Hola! ¿Cómo estás?" : "Qué buen día, ¿no?";
+            case MemoryKind.ComidaCompartida: return "¿Quieres compartir esto?";
+            case MemoryKind.Cita: return Random.value < .5f ? "Me encanta pasar tiempo contigo" : "¿Salimos a pasear?";
+            case MemoryKind.Insulto: return "¡Eso no me gustó!";
+            case MemoryKind.Rechazo: return "Creo que no estamos en la misma sintonía...";
+            case MemoryKind.Pelea: return "¡No vuelvas a hacerlo!";
+            case MemoryKind.LuchaJuntos: return "¡Cubramos ese flanco!";
+            case MemoryKind.Celos: return "¿Qué está pasando entre ustedes?";
+            case MemoryKind.Boda: return "¡Que vivan los novios!";
+            default: return kind == MemoryKind.Envidia ? "Ojalá tuviera eso..." : "";
+        }
     }
 
     bool IsBloodKin(Unit o) => o != null && (o == ParentA || o == ParentB || o.ParentA == this || o.ParentB == this
@@ -144,6 +202,8 @@ public partial class Unit
         if (!accepts)
         {
             Think(o.unitName + " me rechazó", -10f);
+            SocialSystem.ShowSpeech(this, "¿Te gustaría salir conmigo?");
+            SocialSystem.ShowSpeech(o, "Lo siento, no siento lo mismo.");
             Remember(o, MemoryKind.Rechazo);
             return;
         }
@@ -153,6 +213,8 @@ public partial class Unit
         {
             SetRomance(o, Romance.Novios);
             o.SetRomance(this, Romance.Novios);
+            SocialSystem.ShowSpeech(this, "¿Quieres ser mi pareja?");
+            SocialSystem.ShowSpeech(o, "¡Sí, me encantaría!");
             Think("Estoy saliendo con " + o.unitName, 15f);
             o.Think("Estoy saliendo con " + unitName, 15f);
             return;
@@ -166,8 +228,11 @@ public partial class Unit
             partner.Remember(third, MemoryKind.Celos);
             partner.Think(cheater.unitName + " me fue infiel", -25f, 600f);
             PlayerTools.Log(partner.unitName + " descubrió la infidelidad de " + cheater.unitName);
-            if (Random.value < (partner.Is(Personality.Celoso) ? .9f : .5f)) partner.BreakUp("infidelidad");
-            if (partner.Is(Personality.Celoso)) partner.Brawl(third);
+            if (Random.value < (partner.Is(Personality.Celoso)
+                ? WorldManager.Balance.jealousBreakupChanceOnInfidelity
+                : WorldManager.Balance.breakupChanceOnInfidelity)) partner.BreakUp("infidelidad");
+            if (partner.Is(Personality.Celoso)
+                && Random.value < WorldManager.Balance.jealousBrawlChance) partner.Brawl(third);
         }
     }
 
@@ -198,8 +263,13 @@ public partial class Unit
         if (o.family != null)
             foreach (Unit relative in o.family.members.ToList())
                 if (relative != null && relative != o) relative.Remember(this, MemoryKind.RencorFamiliar);
-        if (o.OpinionOf(this) < -30f && Random.value < (o.Is(Personality.Abrasivo) ? .5f : .25f)) o.Brawl(this);
+        SimulationBalance balance = WorldManager.Balance;
+        float brawlChance = balance.brawlAfterInsultChance
+            * (o.Is(Personality.Abrasivo) ? balance.abrasiveBrawlMultiplier : 1f);
+        if (o.OpinionOf(this) < -30f && Random.value < Mathf.Clamp01(brawlChance)) o.Brawl(this);
     }
+
+    bool spouseHomeMissing(Unit other) => other == null || other.family == null || other.family.home == null;
 
     void TickRomance()
     {
@@ -213,8 +283,9 @@ public partial class Unit
         if (Lover.society != society) { BreakUp("la distancia"); return; }
 
         float opinion = OpinionOf(Lover), time = Time.time - stageSince;
-        if (opinion < -10f && Random.value < .15f) { BreakUp("ya no se soportan"); return; }
-        if (Stage == Romance.Novios && time > 90f && opinion > 30f)
+        if (opinion < -10f && Random.value < WorldManager.Balance.breakupChanceWhenOpinionLow)
+        { BreakUp("ya no se soportan"); return; }
+        if (Stage == Romance.Novios && time > 180f && opinion > 30f)
         {
             Unit other = Lover;
             SetRomance(other, Romance.Comprometidos);
@@ -222,19 +293,28 @@ public partial class Unit
             Think("Me comprometí", 15f);
             other.Think("Me comprometí", 15f);
         }
-        else if (Stage == Romance.Comprometidos && time > 60f && society.enemies.Count == 0 && !DayNight.Night)
+        else if (Stage == Romance.Comprometidos && time > 120f && society.enemies.Count == 0 && !DayNight.Night)
         {
+            if (family == null || family.home == null || spouseHomeMissing(Lover)) return;
             Unit spouse = Lover;
-            // Cada uno deja su hogar anterior para fundar uno nuevo.
-            Family.CreateSingle(society, this);
-            Family.CreateSingle(society, spouse);
+            // La pareja debe tener vivienda antes de celebrar el matrimonio.
             Family.FormPair(society, this, spouse);
             SetRomance(spouse, Romance.Casados);
             spouse.SetRomance(this, Romance.Casados);
             Think("¡Me casé!", 25f, 600f);
             spouse.Think("¡Me casé!", 25f, 600f);
+            Remember(spouse, MemoryKind.Boda);
+            spouse.Remember(this, MemoryKind.Boda);
+            Vector3 weddingVenue = family != null && family.home != null
+                ? family.home.transform.position : transform.position;
             foreach (Unit guest in society.members)
-                if (guest != this && guest != spouse && guest.OpinionOf(this) > 10f) guest.Think("Fui a una boda", 8f);
+                if (guest != this && guest != spouse && (guest.OpinionOf(this) > 10f || guest.IsRelative(this)))
+                {
+                    guest.BeginSocialVisit(weddingVenue, 22f);
+                    guest.Think("Asistí a la boda de " + unitName, 8f, 900f);
+                    guest.Remember(this, MemoryKind.Boda);
+                    SocialSystem.ShowSpeech(guest, "¡Vivan los novios!");
+                }
             HitFx.Burst(Middle + Vector3.up, Color.white, 40, 4f);
             PlayerTools.Log($"¡{unitName} y {spouse.unitName} se casaron!");
         }
@@ -266,19 +346,27 @@ public partial class Unit
                 continue;
             }
 
-            float quarrel = .1f + (opinion < 0f ? .2f : 0f) + (Happiness < 50f ? .15f : 0f)
-                + (Is(Personality.Abrasivo) ? .2f : 0f) - (Is(Personality.Amable) ? .08f : 0f) - Chemistry(o) * .004f;
+            SimulationBalance balance = WorldManager.Balance;
+            float quarrel = balance.socialQuarrelBaseChance
+                + (opinion < 0f ? balance.quarrelNegativeOpinionBonus : 0f)
+                + (Happiness < 50f ? balance.quarrelLowHappinessBonus : 0f)
+                + (Is(Personality.Abrasivo) ? balance.quarrelAbrasiveBonus : 0f)
+                - (Is(Personality.Amable) ? balance.quarrelKindnessReduction : 0f)
+                - Chemistry(o) * .004f;
+            quarrel = Mathf.Clamp01(quarrel);
             bool couple = Lover == o;
             bool canCourt = Adult && o.Adult && !IsBloodKin(o) && !couple && Chemistry(o) > 0 && opinion >= 0f;
 
             if (Random.value < quarrel) Insult(o);
-            else if (canCourt && Random.value < (Is(Personality.Coqueto) ? .5f : .2f)) Flirt(o);
+            else if (canCourt && Random.value < (Is(Personality.Coqueto)
+                ? WorldManager.Balance.flirtChanceWhenFlirty : WorldManager.Balance.flirtChance)) Flirt(o);
             else
             {
                 MemoryKind kind = couple ? MemoryKind.Cita
                     : HumanityStatus.StartsWith("Comiendo") ? MemoryKind.ComidaCompartida : MemoryKind.Charla;
                 Remember(o, kind);
                 if (Random.value < .8f) o.Remember(this, kind);
+                SocialSystem.TryStartWalk(this, o, couple || canCourt);
             }
 
             // Envidia por el oro o la casa del otro.
@@ -291,35 +379,58 @@ public partial class Unit
 
     public void DrawSocial(Rect area)
     {
-        float y = area.y;
-        void Line(string text, Color color)
+        GUI.Label(new Rect(area.x, area.y, area.width, 22f),
+            $"{unitName} · {string.Join(", ", Personalities)} · {Stage}" + (Lover != null ? " con " + Lover.unitName : ""));
+        float top = area.y + 26f;
+        GUI.Label(new Rect(area.x, top, 190f, 20f), "RELACIONES (selecciona una)");
+        GUI.Label(new Rect(area.x + 205f, top, area.width - 205f, 20f),
+            selectedSocialPerson != null ? "HISTORIA CON " + selectedSocialPerson.unitName : "HISTORIAL DE RELACIÓN");
+        var people = memories.Keys.Concat(socialHistory.Keys)
+            .Concat(family != null ? family.members : Enumerable.Empty<Unit>())
+            .Where(u => u != null && u != this).Distinct()
+            .OrderByDescending(OpinionOf).ToList();
+        float listY = top + 24f;
+        for (int i = 0; i < Mathf.Min(people.Count, 18); i++)
         {
-            if (y > area.yMax - 20f) return;
-            GUI.color = color;
-            GUI.Label(new Rect(area.x, y, area.width, 20f), text);
-            y += 19f;
+            Unit other = people[i];
+            string label = (selectedSocialPerson == other ? "▶ " : "") + other.unitName + " · " + BondWith(other);
+            if (GUI.Button(new Rect(area.x, listY + i * 25f, 194f, 23f), label))
+            {
+                selectedSocialPerson = other;
+                socialHistoryScroll = Vector2.zero;
+            }
         }
-
-        Line($"{unitName} · {string.Join(", ", Personalities)} · {Stage}" + (Lover != null ? " con " + Lover.unitName : ""), Color.white);
-        Line("Pensamientos:", Color.yellow);
-        foreach (var t in thoughts.OrderByDescending(t => t.until).Take(6))
-            Line($"  {t.text} ({t.value:+0;-0})", t.value >= 0f ? Color.green : new Color(1f, .5f, .5f));
-        Line("Relaciones:", Color.yellow);
-        foreach (Unit o in memories.Keys.Concat(family != null ? family.members : Enumerable.Empty<Unit>())
-            .Where(u => u != null && u != this).Distinct().OrderByDescending(u => Mathf.Abs(OpinionOf(u))).ToList())
+        Rect historyArea = new Rect(area.x + 205f, top + 24f, area.width - 205f, area.height - 52f);
+        if (selectedSocialPerson == null)
         {
-            float opinion = OpinionOf(o);
-            string reason = memories.TryGetValue(o, out List<SocialMemory> list) && list.Count > 0
-                ? list[list.Count - 1].kind.ToString() : "parentesco";
-            Line($"  {o.unitName} [{BondWith(o)}] {opinion:+0;-0;0} | opina {o.OpinionOf(this):+0;-0;0} | {reason}",
-                opinion > 0f ? Color.green : opinion < 0f ? new Color(1f, .5f, .5f) : Color.white);
+            GUI.Label(new Rect(historyArea.x + 8f, historyArea.y + 8f, historyArea.width - 16f, 60f),
+                "Haz clic en una persona para descubrir su historia: conversaciones, conflictos, citas, celos y reconciliaciones.");
+            return;
         }
-        GUI.color = Color.white;
+        if (!socialHistory.TryGetValue(selectedSocialPerson, out List<SocialHistoryEntry> entries))
+            entries = new List<SocialHistoryEntry>();
+        var ordered = entries.OrderByDescending(e => e.time).ToList();
+        float contentHeight = Mathf.Max(historyArea.height, ordered.Count * 39f + 40f);
+        socialHistoryScroll = GUI.BeginScrollView(historyArea, socialHistoryScroll,
+            new Rect(0f, 0f, historyArea.width - 18f, contentHeight));
+        GUI.Label(new Rect(6f, 4f, historyArea.width - 24f, 22f),
+            $"Opinión: {OpinionOf(selectedSocialPerson):+0;-0;0} · {BondWith(selectedSocialPerson)}");
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            SocialHistoryEntry entry = ordered[i];
+            float yy = 30f + i * 39f;
+            GUI.Label(new Rect(7f, yy, historyArea.width - 28f, 20f), entry.description);
+            GUI.Label(new Rect(7f, yy + 18f, historyArea.width - 28f, 17f),
+                "Hace " + Mathf.Max(0f, Time.time - entry.time).ToString("0") + " s · " + entry.kind);
+        }
+        if (ordered.Count == 0)
+            GUI.Label(new Rect(7f, 34f, historyArea.width - 28f, 42f), "Todavía no hay acontecimientos registrados.");
+        GUI.EndScrollView();
     }
 }
 
 // Se crea solo al dar Play.
-public class SocialSystem : MonoBehaviour
+public partial class SocialSystem : MonoBehaviour
 {
     readonly HashSet<Unit> registered = new HashSet<Unit>();
     float next;
