@@ -229,7 +229,8 @@ public partial class Unit
             partner.Think(cheater.unitName + " me fue infiel", -25f, 600f);
             PlayerTools.Log(partner.unitName + " descubrió la infidelidad de " + cheater.unitName);
             if (Random.value < (partner.Is(Personality.Celoso) ? .9f : .5f)) partner.BreakUp("infidelidad");
-            if (partner.Is(Personality.Celoso)) partner.Brawl(third);
+            if (partner.Is(Personality.Celoso)
+                && Random.value < WorldManager.Balance.jealousBrawlChance) partner.Brawl(third);
         }
     }
 
@@ -260,7 +261,10 @@ public partial class Unit
         if (o.family != null)
             foreach (Unit relative in o.family.members.ToList())
                 if (relative != null && relative != o) relative.Remember(this, MemoryKind.RencorFamiliar);
-        if (o.OpinionOf(this) < -30f && Random.value < (o.Is(Personality.Abrasivo) ? .5f : .25f)) o.Brawl(this);
+        SimulationBalance balance = WorldManager.Balance;
+        float brawlChance = balance.brawlAfterInsultChance
+            * (o.Is(Personality.Abrasivo) ? balance.abrasiveBrawlMultiplier : 1f);
+        if (o.OpinionOf(this) < -30f && Random.value < Mathf.Clamp01(brawlChance)) o.Brawl(this);
     }
 
     bool spouseHomeMissing(Unit other) => other == null || other.family == null || other.family.home == null;
@@ -339,13 +343,20 @@ public partial class Unit
                 continue;
             }
 
-            float quarrel = .1f + (opinion < 0f ? .2f : 0f) + (Happiness < 50f ? .15f : 0f)
-                + (Is(Personality.Abrasivo) ? .2f : 0f) - (Is(Personality.Amable) ? .08f : 0f) - Chemistry(o) * .004f;
+            SimulationBalance balance = WorldManager.Balance;
+            float quarrel = balance.socialQuarrelBaseChance
+                + (opinion < 0f ? balance.quarrelNegativeOpinionBonus : 0f)
+                + (Happiness < 50f ? balance.quarrelLowHappinessBonus : 0f)
+                + (Is(Personality.Abrasivo) ? balance.quarrelAbrasiveBonus : 0f)
+                - (Is(Personality.Amable) ? balance.quarrelKindnessReduction : 0f)
+                - Chemistry(o) * .004f;
+            quarrel = Mathf.Clamp01(quarrel);
             bool couple = Lover == o;
             bool canCourt = Adult && o.Adult && !IsBloodKin(o) && !couple && Chemistry(o) > 0 && opinion >= 0f;
 
             if (Random.value < quarrel) Insult(o);
-            else if (canCourt && Random.value < (Is(Personality.Coqueto) ? .5f : .2f)) Flirt(o);
+            else if (canCourt && Random.value < (Is(Personality.Coqueto)
+                ? WorldManager.Balance.flirtChanceWhenFlirty : WorldManager.Balance.flirtChance)) Flirt(o);
             else
             {
                 MemoryKind kind = couple ? MemoryKind.Cita
