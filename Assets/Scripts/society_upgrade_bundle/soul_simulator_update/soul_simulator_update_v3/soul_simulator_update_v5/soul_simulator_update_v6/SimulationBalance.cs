@@ -68,7 +68,7 @@ public class SimulationBalance
 
     [Header("Conducta social y conflictos")]
     [Tooltip("Probabilidad de que una interacción cercana termine en discusión.")]
-    [Range(0f, 1f)] public float socialQuarrelBaseChance = .10f;
+    [Range(0f, 1f)] public float insultBaseChance = .10f;
     [Tooltip("Aumento de discusión cuando la opinión es negativa.")]
     [Range(0f, 1f)] public float quarrelNegativeOpinionBonus = .20f;
     [Tooltip("Aumento de discusión cuando el ciudadano está triste.")]
@@ -83,6 +83,12 @@ public class SimulationBalance
     [Range(0f, 3f)] public float abrasiveBrawlMultiplier = 2f;
     [Tooltip("Probabilidad de que una persona celosa se pelee con la tercera persona al descubrir una infidelidad.")]
     [Range(0f, 1f)] public float jealousBrawlChance = .75f;
+    [Tooltip("Probabilidad de romper una relación cuando la opinión cae por debajo de -10.")]
+    [Range(0f, 1f)] public float breakupChanceWhenOpinionLow = .15f;
+    [Tooltip("Probabilidad de ruptura al descubrir una infidelidad para una personalidad celosa.")]
+    [Range(0f, 1f)] public float jealousBreakupChanceOnInfidelity = .90f;
+    [Tooltip("Probabilidad de ruptura al descubrir una infidelidad para otras personalidades.")]
+    [Range(0f, 1f)] public float breakupChanceOnInfidelity = .50f;
     [Tooltip("Probabilidad de coquetear al interactuar con alguien compatible.")]
     [Range(0f, 1f)] public float flirtChance = .20f;
     [Tooltip("Probabilidad de coquetear para una personalidad coqueta.")]
