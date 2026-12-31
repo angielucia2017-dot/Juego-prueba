@@ -284,10 +284,11 @@ public partial class Unit
             Think("Me comprometí", 15f);
             other.Think("Me comprometí", 15f);
         }
-        else if (Stage == Romance.Comprometidos && time > 60f && society.enemies.Count == 0 && !DayNight.Night)
+        else if (Stage == Romance.Comprometidos && time > 120f && society.enemies.Count == 0 && !DayNight.Night)
         {
+            if (family == null || family.home == null || spouseHomeMissing(Lover)) return;
             Unit spouse = Lover;
-            // Cada uno deja su hogar anterior para fundar uno nuevo.
+            // La pareja debe tener vivienda antes de celebrar el matrimonio.
             Family.CreateSingle(society, this);
             Family.CreateSingle(society, spouse);
             Family.FormPair(society, this, spouse);
@@ -295,8 +296,16 @@ public partial class Unit
             spouse.SetRomance(this, Romance.Casados);
             Think("¡Me casé!", 25f, 600f);
             spouse.Think("¡Me casé!", 25f, 600f);
+            Vector3 weddingVenue = family != null && family.home != null
+                ? family.home.transform.position : transform.position;
             foreach (Unit guest in society.members)
-                if (guest != this && guest != spouse && guest.OpinionOf(this) > 10f) guest.Think("Fui a una boda", 8f);
+                if (guest != this && guest != spouse && (guest.OpinionOf(this) > 10f || guest.IsRelative(this)))
+                {
+                    guest.BeginSocialVisit(weddingVenue, 22f);
+                    guest.Think("Asistí a la boda de " + unitName, 8f, 900f);
+                    guest.Remember(this, MemoryKind.Cita);
+                    SocialSystem.ShowSpeech(guest, "¡Vivan los novios!");
+                }
             HitFx.Burst(Middle + Vector3.up, Color.white, 40, 4f);
             PlayerTools.Log($"¡{unitName} y {spouse.unitName} se casaron!");
         }
